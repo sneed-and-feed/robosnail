@@ -1,14 +1,16 @@
 # RoboSnail: Embodied Robotics Spoke — Contact-Chain Sheaves, 2mm Cable Glare Suppression & Online $\mathfrak{so}(16)$ Cayley Rotor Adaptation
 
-[![Rust Kernel](https://img.shields.io/badge/rust-%23!%5Bno__std%5D%20arena-brightgreen.svg)](#)
-[![Python Tests](https://img.shields.io/badge/pytest-5%2F5%20pass-brightgreen.svg)](#)
-[![SRAM Footprint](https://img.shields.io/badge/SRAM-731%20KB%20%2F%20%3C2.0%20MB-blue.svg)](#)
-[![Control Loop](https://img.shields.io/badge/loop-%E2%89%A550%20Hz%20%7C%2060%20Hz%20WebGL2-blueviolet.svg)](#)
-[![Lean 4 Verified](https://img.shields.io/badge/lean%204-0%20sorry-success.svg)](#)
+[![CI](https://github.com/sneed-and-feed/robosnail/actions/workflows/ci.yml/badge.svg)](https://github.com/sneed-and-feed/robosnail/actions/workflows/ci.yml)
+[![Rust Kernel](https://img.shields.io/badge/rust-%23!%5Bno__std%5D%20arena-brightgreen.svg)](rust/robosnail_rs)
+[![Python Tests](https://img.shields.io/badge/pytest-5%2F5%20pass-brightgreen.svg)](tests/test_robosnail.py)
+[![SRAM Footprint](https://img.shields.io/badge/SRAM-731%20KB%20%2F%20%3C2.0%20MB-blue.svg)](results/robosnail_evaluation_summary.json)
+[![Control Loop](https://img.shields.io/badge/loop-%E2%89%A550%20Hz%20%7C%2060%20Hz%20WebGL2-blueviolet.svg)](studio/robosnail_portable_studio.html)
+[![Lean 4 Verified](https://img.shields.io/badge/lean%204-0%20sorry-success.svg)](formalization/OcclusionTriad.lean)
+[![License: CC0-1.0](https://img.shields.io/badge/License-CC0--1.0-lightgrey.svg)](LICENSE)
 
-**RoboSnail** is the embodied robotics and physical manipulation spoke of **Project DarkSnail**. It provides an allocation-free `#![no_std]` Rust arena kernel (`RoboSnailArena`), ROS 2 C-ABI bindings, a Python evaluation harness, and a zero-dependency single-file WebGL2 3D tactical simulation studio (`studio/robosnail_portable_studio.html`) for relational contact-graph predicate induction, $\mathrm{SE}(2)/\mathrm{SE}(3)$ kinematic contact-chain sheaf propagation, 2mm thin-cable specular floor glare suppression, scale-invariant sheaf cavity docking, and online Rank-2 $\mathfrak{so}(16)$ Cayley rotor Test-Time Training (TTT).
+**RoboSnail** is the embodied robotics and physical manipulation spoke of [**Project DarkSnail**](https://github.com/sneed-and-feed/projectdarksnail). It provides an allocation-free `#![no_std]` Rust arena kernel (`RoboSnailArena`), ROS 2 C-ABI bindings, a Python evaluation harness, and a zero-dependency single-file WebGL2 3D tactical simulation studio (`studio/robosnail_portable_studio.html`) for relational contact-graph predicate induction, $\mathrm{SE}(2)/\mathrm{SE}(3)$ kinematic contact-chain sheaf propagation, 2mm thin-cable specular floor glare suppression, scale-invariant sheaf cavity docking, and online Rank-2 $\mathfrak{so}(16)$ Cayley rotor Test-Time Training (TTT).
 
-- **Remote Repository**: `https://github.com/sneed-and-feed/robosnail`
+- **Repository**: [https://github.com/sneed-and-feed/robosnail](https://github.com/sneed-and-feed/robosnail)
 - **Machine-Checked Foundation**: [`formalization/OcclusionTriad.lean`](formalization/OcclusionTriad.lean) (`815` lines, `0 sorry`, `0` custom axioms)
 - **Architecture Specification**: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 
@@ -136,6 +138,7 @@ robosnail/
 ├── Cargo.toml                              # Root Rust workspace configuration
 ├── pyproject.toml                          # Python package & pytest configuration
 ├── CITATION.cff                            # Citation metadata
+├── LICENSE                                 # CC0 1.0 Universal public domain dedication
 ├── README.md                               # Publication-grade spoke documentation
 ├── docs/
 │   └── ARCHITECTURE.md                     # Detailed mathematical & systems architecture
@@ -150,7 +153,7 @@ robosnail/
 │   ├── __init__.py                         # Python package exports
 │   └── arena.py                            # C-ABI ctypes bridge & reference fallback
 ├── scripts/
-│   ├── audit_gfm_math.py                   # 21-rule GitHub Flavored Markdown & KaTeX linter
+│   ├── audit_gfm_math.py                   # GitHub Flavored Markdown & KaTeX math linter
 │   ├── evaluate_robosnail.py               # Live evaluation & receipt generator
 │   └── verify_bcm2712_arena.py             # Broadcom BCM2712 Cortex-A76 cache hierarchy verifier
 ├── studio/
@@ -167,15 +170,14 @@ robosnail/
 
 ### 1. Rust `#![no_std]` Arena Kernel
 
-```powershell
-cd c:\Users\x\Documents\antigravity\robosnail
+```bash
 cargo test --release
+cargo build --release
 ```
 
 ### 2. Python C-ABI Bridge & Pytest Suite
 
-```powershell
-cd c:\Users\x\Documents\antigravity\robosnail
+```bash
 pytest -o pythonpath=. tests/test_robosnail.py -v
 python scripts/audit_gfm_math.py README.md docs/ARCHITECTURE.md
 ```
@@ -197,3 +199,9 @@ Open [`studio/robosnail_portable_studio.html`](studio/robosnail_portable_studio.
   url          = {https://github.com/sneed-and-feed/robosnail}
 }
 ```
+
+---
+
+## 7. License
+
+Dedicated to the public domain under [CC0 1.0 Universal (`CC0-1.0`)](LICENSE).
