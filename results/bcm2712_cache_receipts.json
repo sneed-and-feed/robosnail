@@ -1,11 +1,12 @@
 {
-  "schema_version": "1.0.0",
-  "verifier": "Broadcom BCM2712 Cortex-A76 Hardware Cache Verifier (scripts/verify_bcm2712_arena.py)",
-  "timestamp_utc": "2026-10-25T18:36:16Z",
-  "hardware_target": "Broadcom BCM2712 (Raspberry Pi 5)",
+  "schema_version": "1.1.0",
+  "verifier": "Broadcom BCM2712 Cortex-A76 Cache Simulation Verifier (scripts/verify_bcm2712_arena.py)",
+  "methodology": "50M-reference cache simulation against Broadcom BCM2712 geometry (not measured on physical Raspberry Pi 5 hardware)",
+  "timestamp_utc": "2026-12-01T05:46:05Z",
+  "hardware_target": "Broadcom BCM2712 (Raspberry Pi 5 geometry simulation)",
   "cpu_core": "ARM Cortex-A76 (ARMv8.2-A)",
   "bcm2712_cache_geometry": {
-    "hardware_target": "Broadcom BCM2712 (Raspberry Pi 5)",
+    "hardware_target": "Broadcom BCM2712 (Raspberry Pi 5 geometry simulation)",
     "cpu_core": "ARM Cortex-A76 (ARMv8.2-A)",
     "clock_mhz": 2400,
     "line_size_bytes": 64,
@@ -38,46 +39,52 @@
     "robosnail": {
       "arena_struct": "RoboSnailArena",
       "spoke": "robosnail",
-      "description": "Embodied Robotics Spoke: Contact-Chain Sheaf, 2mm Cable Glare Filter, and so(16) Cayley Rotor TTT",
+      "description": "Embodied Robotics Spoke: Contact-Chain Sheaf, 2mm Cable Glare Filter, Cavity CSP, and so(16) Cayley Rotor TTT",
       "arena_size_bytes": 731456,
-      "arena_size_kb": 714.3125,
+      "arena_size_kb": 714.31,
+      "arena_cache_lines": 11429,
       "arena_max_ceiling_bytes": 2097152,
       "arena_alignment_bytes": 64,
       "total_references": 50000000,
-      "simulation_wall_time_sec": 1.6325,
-      "throughput_refs_per_sec": 30627486.8,
+      "simulation_wall_time_sec": 1.2591,
+      "throughput_refs_per_sec": 39709589.5,
       "l1d": {
-        "hits": 18972573,
-        "misses": 31027427,
-        "hit_rate_pct": 37.95
+        "hits": 40513961,
+        "misses": 9486039,
+        "hit_rate_pct": 81.03
       },
       "l2": {
-        "hits": 21209307,
-        "misses": 9818120,
-        "hit_rate_pct": 68.36
+        "hits": 7254173,
+        "misses": 2231866,
+        "hit_rate_pct": 76.47
       },
       "l3": {
-        "hits": 9806691,
+        "hits": 2220437,
         "misses": 11429,
-        "hit_rate_pct": 99.88
+        "hit_rate_pct": 99.49
       },
       "lld_miss_rate_pct": 0.02286,
       "target_lld_miss_rate_pct": 0.05,
       "target_achieved": true,
       "allocator_static_audit": {
         "audited": true,
-        "target_binary": "c:/Users/x/Documents/antigravity/robosnail/target/release/robosnail_rs.dll",
+        "target_binary": "target/release/robosnail_rs.dll",
         "heap_allocators_imported": [],
-        "stepping_symbols_verified": [
+        "exported_symbols_count": 11,
+        "exported_c_abi_symbols_verified": [
           "robosnail_arena_size_bytes",
           "robosnail_arena_init",
+          "robosnail_load_glare_frame",
           "robosnail_process_cable_glare",
+          "robosnail_set_rotor_input",
           "robosnail_cayley_rotor_step",
+          "robosnail_cayley_rotor_step_vectors",
           "robosnail_cavity_csp_solve",
+          "robosnail_set_contact_graph",
           "robosnail_solve_contact_sheaf",
           "robosnail_get_diagnostics"
         ],
-        "stealth_symbols_verified": [],
+        "missing_c_abi_symbols": [],
         "dynamic_allocations_detected": 0,
         "status": "ZERO_DYNAMIC_ALLOCATIONS_VERIFIED"
       }
@@ -90,6 +97,7 @@
     "max_lld_miss_rate_pct": 0.02286,
     "target_threshold_pct": 0.05,
     "all_cache_targets_passed": true,
+    "all_c_abi_symbols_exported": true,
     "all_allocator_audits_passed": true,
     "overall_verification_status": "PASS"
   }

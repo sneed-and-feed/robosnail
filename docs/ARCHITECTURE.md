@@ -1,6 +1,6 @@
 # RoboSnail Architecture & Mathematical Specification
 
-**RoboSnail** is the embodied robotics and physical manipulation spoke of **Project DarkSnail**. It maps the formally verified algebraic and topological primitives of [`formalization/OcclusionTriad.lean`](../formalization/OcclusionTriad.lean) onto a bare-metal `#![no_std]` Rust memory arena (`RoboSnailArena` in [`rust/robosnail_rs/src/lib.rs`](../rust/robosnail_rs/src/lib.rs)), a zero-copy ROS 2 C-ABI bridge ([`robosnail/arena.py`](../robosnail/arena.py)), and a 60 Hz single-file WebGL2 3D simulation studio ([`studio/robosnail_portable_studio.html`](../studio/robosnail_portable_studio.html)).
+**RoboSnail** is the embodied robotics and physical manipulation spoke of **Project DarkSnail**. It maps the formally verified algebraic and topological primitives of [`formalization/OcclusionTriad.lean`](../formalization/OcclusionTriad.lean) onto a bare-metal `#![no_std]` Rust Quad-SIMD memory arena (`RoboSnailArena` in [`rust/robosnail_rs/src/lib.rs`](../rust/robosnail_rs/src/lib.rs)), an ANSI C99/C11/C++17 ROS 2 header ([`rust/robosnail_rs/include/robosnail.h`](../rust/robosnail_rs/include/robosnail.h)), a 64-byte aligned zero-copy Python C-ABI bridge ([`robosnail/arena.py`](../robosnail/arena.py)), and a High-DPI 60 Hz single-file WebGL2 3D simulation studio ([`studio/robosnail_portable_studio.html`](../studio/robosnail_portable_studio.html)).
 
 ---
 
@@ -12,7 +12,7 @@
                ▼                                      ▼
 ┌──────────────────────────────────────┐  ┌──────────────────────────────────────┐
 │ Stage 1: BeltramiCallosalShell       │  │ Stage 2: Online Rank-2 so(16) Rotor  │
-│ - 9-tap directional exterior curl    │  │ - Skew-symmetric generator A in      │
+│ - 9-tap Quad-SIMD exterior curl      │  │ - Skew-symmetric generator A in      │
 │ - 1.0000 spike recovery on 2mm cable │  │   so(16) from actuator residual      │
 │ - 100.0% specular glare rejection    │  │ - Closed-form Cayley transform:      │
 │ - H_clock (+) H_nope clutter split   │  │   R = I + [2/(1+a^2)](A + A^2)       │
@@ -23,17 +23,17 @@
 ┌────────────────────────────────────────────────────────────────────────────────┐
 │ Stage 3: Relational Contact-Graph Induction & Sheaf Cavity CSP                 │
 │ - Contact graph G_contact(F_t) = (V_t, E_t) over up to 64 nodes & 128 edges    │
-│ - Scale-Invariant Sheaf Cavity CSP: S_tok = sqrt(S_ref^2 - A_ref)              │
+│ - Scale-Invariant Sheaf Cavity CSP: S_tok = sqrt(max(0, S_ref^2 - A_ref))      │
 │ - Unilateral non-penetration coboundary: (delta v)(e) >= 0 in se(2) / se(3)    │
 │ - Multi-body push chains, Jordan container co-movement & wall lock collapse    │
 └──────────────────┬─────────────────────────────────────────┬───────────────────┘
                    │                                         │
                    ▼                                         ▼
 ┌──────────────────────────────────────┐  ┌──────────────────────────────────────┐
-│ ROS 2 C-ABI & Python Bridge          │  │ Portable 60 Hz WebGL2 3D Studio      │
-│ - Zero-copy ctypes / extern "C" FFI  │  │ - studio/robosnail_portable_studio   │
-│ - 731,296 B payload (731,456 B       │  │ - Interactive push, docking & glare  │
-│   aligned < 2.0 MB SRAM budget)      │  │ - Live diagnostics telemetry HUD     │
+│ ANSI C99/C11 & Python C-ABI Bridge   │  │ Portable 60 Hz WebGL2 3D Studio      │
+│ - 11 extern "C" symbols (robosnail.h)│  │ - studio/robosnail_portable_studio   │
+│ - 731,456 B aligned (< 2.0 MB SRAM)  │  │ - Interactive orbit, push & glare    │
+│ - 0 dynamic heap allocations         │  │ - Live diagnostics telemetry HUD     │
 └──────────────────────────────────────┘  └──────────────────────────────────────┘
 ```
 
@@ -43,34 +43,34 @@
 
 | Embodied Robotics Component | DarkSnail Primitive | Exact Mathematical Invariant Applied |
 | :--- | :--- | :--- |
-| **2mm Thin Cable Glare Filter** | `BeltramiCallosalShell` (`process_beltrami_cable_glare_kernel9`) | 9-tap 4-axis exterior-curl stencil recovers `1.0000` (`100.0%`) of 2mm cable spikes while rejecting `100.0%` of smooth diffuse floor glare. |
-| **Periodic Clutter Quarantine** | `TemporalClockContentSplitter` ($\mathcal H_{\text{clock}} \oplus \mathcal H_{\text{nope}}$) | Isolates cyclic zero-work background motion (`F_{t+1} = F_{t-k}`) into `clock_mask`, preserving action-conditioned causal contacts in `nope_mask`. |
-| **Hollow Frame & Peg-in-Hole Docking** | Scale-Invariant Sheaf Cavity CSP (`solve_cavity_csp`) | Computes complementary docking token dimension $S_{\text{tok}} = \sqrt{S_{\text{ref}}^2 - A_{\text{ref}}}$ with `0.000e+00` error across scales. |
-| **Kinematic Contact-Chain Propagation** | Relational Contact-Graph Sheaf $(\mathcal G_{\text{contact}}(F_t))$ | Assigns $\mathfrak{se}(2)/\mathfrak{se}(3)$ velocity stalks and enforces unilateral coboundary $\delta\mathbf v(e) \ge 0$ with exact wall-lock collapse. |
-| **Motor-Wear Test-Time Adaptation** | Online Rank-2 $\mathfrak{so}(16)$ Cayley Rotor (`step_rank2_so16_cayley_rotor`) | Theorems 2.1, 2.3 & 2.6: closed-form Cayley transform $R \in \mathrm{SO}(16)$ adapts 16-DoF state vectors with `0.000e+00` norm drift. |
+| 2mm Thin Cable Glare Filter | `BeltramiCallosalShell` (`process_beltrami_cable_glare_kernel9`) | 9-tap 4-axis Quad-SIMD exterior-curl stencil recovers `1.0000` (`100.0%`) of 2mm cable spikes while rejecting `100.0%` of smooth diffuse floor glare. |
+| Periodic Clutter Quarantine | `TemporalClockContentSplitter` ($\mathcal H_{\text{clock}} \oplus \mathcal H_{\text{nope}}$) | Isolates cyclic zero-work background motion (`F_{t+1} = F_{t-k}`) into `clock_mask`, preserving action-conditioned causal contacts in `nope_mask`. |
+| Hollow Frame & Peg-in-Hole Docking | Scale-Invariant Sheaf Cavity CSP (`solve_cavity_csp`) | Computes complementary docking token dimension $S_{\text{tok}} = \sqrt{S_{\text{ref}}^2 - A_{\text{ref}}}$ with `0.000e+00` error across scales. |
+| Kinematic Contact-Chain Propagation | Relational Contact-Graph Sheaf $(\mathcal G_{\text{contact}}(F_t))$ | Assigns $\mathfrak{se}(2)/\mathfrak{se}(3)$ velocity stalks and enforces unilateral coboundary $\delta\mathbf v(e) \ge 0$ with exact wall-lock collapse. |
+| Motor-Wear Test-Time Adaptation | Online Rank-2 $\mathfrak{so}(16)$ Cayley Rotor (`step_rank2_so16_cayley_rotor`) | Theorems 2.1, 2.3 & 2.6: closed-form Cayley transform $R \in \mathrm{SO}(16)$ adapts 16-DoF state vectors with `0.000e+00` norm drift. |
 
 ---
 
 ## 3. Static SRAM Arena Layout (`RoboSnailArena < 2.0 MB`)
 
-To guarantee deterministic real-time execution on embedded robotics compute modules (such as the Broadcom BCM2712 quad-core ARM Cortex-A76 on Raspberry Pi 5 or industrial microcontroller targets), `RoboSnailArena` is a single `#![no_std]`, `#[repr(C, align(64))]` structure containing zero pointers or heap-allocated containers:
+To guarantee deterministic real-time execution on embedded robotics compute modules (modeled via a 50M-reference cache simulation against Broadcom BCM2712 ARM Cortex-A76 geometry, not measured on physical Raspberry Pi 5 hardware), `RoboSnailArena` is a single `#![no_std]`, `#[repr(C, align(64))]` structure containing zero pointers or heap-allocated containers, with compile-time `offset_of!` verification:
 
-| Field | Type & Dimensions | Byte Footprint | Purpose |
+| Field | Type & Dimensions | Byte Offset & Footprint | Purpose |
 | :--- | :--- | :--- | :--- |
-| `input_frame` | `[f32; 16384]` ($128 \times 128$) | `65,536 B` | Raw incoming depth / reflectance / IR sensory frame |
-| `glare_frame` | `[f32; 16384]` ($128 \times 128$) | `65,536 B` | Reference cable / glare evaluation channel |
-| `curl_filtered` | `[f32; 16384]` ($128 \times 128$) | `65,536 B` | 9-tap Beltrami exterior-curl response map |
-| `cable_spikes` | `[f32; 16384]` ($128 \times 128$) | `65,536 B` | Binary 2mm thin-cable spike detection map |
-| `salience_map` | `[f32; 16384]` ($128 \times 128$) | `65,536 B` | Fused structural edge and cavity salience field |
-| `scratch_buffer` | `[f32; 16384]` ($128 \times 128$) | `65,536 B` | Pre-allocated SIMD intermediate workspace |
-| `ring_buffer` | `[f32; 65536]` ($4 \times 128 \times 128$) | `262,144 B` | 4-frame temporal history ring for $\mathcal H_{\text{clock}} \oplus \mathcal H_{\text{nope}}$ |
-| `glare_mask`, `clock_mask`, `nope_mask`, `scratch_mask` | $4 \times$ `[u8; 16384]` | `65,536 B` | Specular glare, `clock_mask`, and `nope_mask` bitmasks |
-| `nodes` | `[RoboContactNode; 64]` ($64 \times 48\text{ B}$) | `3,072 B` | $\mathrm{SE}(2)$ pose, $\mathfrak{se}(2)$ twist, mass, radius, `is_fixed`, `container_id` |
-| `edges` | `[RoboContactEdge; 128]` ($128 \times 32\text{ B}$) | `4,096 B` | Directed contact edges $(u, v)$, normal `(nx, ny)`, `edge_type` |
-| `cavities` | `[CavityObject; 32]` ($32 \times 32\text{ B}$) | `1,024 B` | Extracted $\beta_1$ hollow frames and solved `token_side` dimensions |
-| `rotor_A`, `rotor_R`, `rotor_v_in`, `rotor_v_out` | $2 \times [f32; 256] + 2 \times [f32; 16]$ | `2,176 B` | $\mathfrak{so}(16)$ skew generator, $\mathrm{SO}(16)$ Cayley rotor, and state vectors |
-| `telemetry`, counters & alignment padding | `DiagnosticsTelemetry` + scalars + `[u8; 104]` | `160 B` | Live performance counters and 64-byte cache-line alignment |
-| **Total Static Footprint** | **`731,296 B` payload (`731,456 B` aligned)** | **`34.88%` of `2.0 MB`** | **Compile-time asserted `<= 2,097,152 B`; `0.023%` LLd miss rate** |
+| `input_frame` | `[f32; 16384]` ($128 \times 128$) | `0` (`65,536 B`) | Raw incoming depth / reflectance / IR sensory frame |
+| `glare_frame` | `[f32; 16384]` ($128 \times 128$) | `65,536` (`65,536 B`) | Reference cable / glare evaluation channel |
+| `curl_filtered` | `[f32; 16384]` ($128 \times 128$) | `131,072` (`65,536 B`) | 9-tap Beltrami exterior-curl response map |
+| `cable_spikes` | `[f32; 16384]` ($128 \times 128$) | `196,608` (`65,536 B`) | Binary 2mm thin-cable spike detection map |
+| `salience_map` | `[f32; 16384]` ($128 \times 128$) | `262,144` (`65,536 B`) | Fused structural edge and cavity salience field |
+| `scratch_buffer` | `[f32; 16384]` ($128 \times 128$) | `327,680` (`65,536 B`) | Pre-allocated SIMD sanitized intermediate workspace |
+| `ring_buffer` | `[f32; 65536]` ($4 \times 128 \times 128$) | `393,216` (`262,144 B`) | 4-frame temporal history ring for $\mathcal H_{\text{clock}} \oplus \mathcal H_{\text{nope}}$ |
+| `glare_mask`, `clock_mask`, `nope_mask`, `scratch_mask` | $4 \times$ `[u8; 16384]` | `655,360` (`65,536 B`) | Specular glare, `clock_mask`, and `nope_mask` bitmasks |
+| `nodes` | `[RoboContactNode; 64]` ($64 \times 48\text{ B}$) | `720,896` (`3,072 B`) | $\mathrm{SE}(2)$ pose, $\mathfrak{se}(2)$ twist, mass, radius, `is_fixed`, `container_id` |
+| `edges` | `[RoboContactEdge; 128]` ($128 \times 32\text{ B}$) | `723,968` (`4,096 B`) | Directed contact edges $(u, v)$, normal `(nx, ny)`, `edge_type` |
+| `cavities` | `[CavityObject; 32]` ($32 \times 32\text{ B}$) | `728,064` (`1,024 B`) | Extracted $\beta_1$ hollow frames and solved `token_side` dimensions |
+| `rotor_A`, `rotor_R`, `rotor_v_in`, `rotor_v_out` | $2 \times [f32; 256] + 2 \times [f32; 16]$ | `729,088` (`2,176 B`) | $\mathfrak{so}(16)$ skew generator, $\mathrm{SO}(16)$ Cayley rotor, and state vectors |
+| `telemetry`, counters & explicit tail | `DiagnosticsTelemetry` + scalars + `[u8; 136]` | `731,264` (`192 B`) | Live performance counters and explicit 64-byte tail alignment |
+| Total Static Footprint | `731,456 B` (`11,429` cache lines) | `34.88%` of `2.0 MB` | Compile-time asserted `== 731,456 B`; `0.02286%` simulated BCM2712 LLd miss |
 
 ---
 
@@ -151,18 +151,23 @@ R(\alpha) = \left(I_{16} - A\right)\left(I_{16} + A\right)^{-1} = I_{16} + \frac
 ```
 
 On the 2D plane spanned by $(e_u, e_v)$, $R(\alpha)$ acts as the exact rational rotation matrix with cosine $(1 - \alpha^2)/(1 + \alpha^2)$ and sine $2\alpha/(1 + \alpha^2)$, while acting as the identity on the 14-dimensional orthogonal complement.
-By [`formalization/OcclusionTriad.lean`](../formalization/OcclusionTriad.lean) (Theorems 2.1, 2.3, and 2.6), $R(\alpha)^\top R(\alpha) = I_{16}$ and the transformed vector norm satisfies `||R(alpha) v||_2 = ||v||_2` with `0.000e+00` radial drift.
+
+By [`formalization/OcclusionTriad.lean`](../formalization/OcclusionTriad.lean) (Theorems 2.1, 2.3, 2.6, and 2.10a), the rotor satisfies $R(\alpha)^\top R(\alpha) = I_{16}$ and preserves Euclidean vector norm `||R(alpha) v||_2 = ||v||_2` with `0.000e+00` radial drift.
 
 ---
 
-## 5. ROS 2 C-ABI Interface Contracts
+## 5. ANSI C99/C11/C++17 & ROS 2 C-ABI Interface Contracts
 
-Exported by [`rust/robosnail_rs/src/lib.rs`](../rust/robosnail_rs/src/lib.rs) and consumed by [`robosnail/arena.py`](../robosnail/arena.py):
+Exported by [`rust/robosnail_rs/src/lib.rs`](../rust/robosnail_rs/src/lib.rs), declared in [`rust/robosnail_rs/include/robosnail.h`](../rust/robosnail_rs/include/robosnail.h), and consumed by [`robosnail/arena.py`](../robosnail/arena.py):
 
 - `robosnail_arena_size_bytes() -> usize`: Returns `core::mem::size_of::<RoboSnailArena>()` (`731,456` bytes).
-- `robosnail_arena_init(arena: *mut RoboSnailArena, width: u32, height: u32)`: Zero-alloc reset of the arena and initialization of `rotor_R` to $I_{16}$.
-- `robosnail_process_cable_glare(arena: *mut RoboSnailArena, spike_recovery_out: *mut f32, glare_rejection_out: *mut f32) -> i32`: Executes the 9-tap Beltrami exterior-curl filter in-place.
-- `robosnail_cayley_rotor_step(arena: *mut RoboSnailArena, u_idx: u32, v_idx: u32, alpha: f32, norm_drift_out: *mut f32) -> i32`: Executes the closed-form Rank-2 $\mathfrak{so}(16)$ Cayley rotor update.
-- `robosnail_cavity_csp_solve(arena: *mut RoboSnailArena, outer_side: f32, frame_area: f32, token_side_out: *mut f32) -> i32`: Solves the scale-invariant sheaf cavity CSP and registers the `CavityObject`.
-- `robosnail_solve_contact_sheaf(arena: *mut RoboSnailArena, ego_id: u32, dx: f32, dy: f32, out_dx: *mut f32, out_dy: *mut f32) -> i32`: Propagates ego displacement across the active kinematic contact-chain sheaf.
-- `robosnail_get_diagnostics(arena: *const RoboSnailArena, out_telemetry: *mut DiagnosticsTelemetry) -> i32`: Copies the 32-byte `DiagnosticsTelemetry` receipt struct.
+- `robosnail_arena_init(arena: *mut RoboSnailArena, width: u32, height: u32)`: Zero-alloc 64B-aligned initialization of the arena and identity `rotor_R`.
+- `robosnail_load_glare_frame(arena, input_frame, glare_mask, true_cable_mask, width, height) -> i32`: Validates finite inputs and copies frame/masks into the arena.
+- `robosnail_process_cable_glare(arena, spike_recovery_out, glare_rejection_out) -> i32`: Executes the 9-tap Quad-SIMD Beltrami exterior-curl filter in-place.
+- `robosnail_set_rotor_input(arena, v_in) -> i32`: Validates and copies a 16-element finite state vector into `arena->rotor_v_in`.
+- `robosnail_cayley_rotor_step(arena, u_idx, v_idx, alpha, norm_drift_out) -> i32`: Executes the closed-form Rank-2 $\mathfrak{so}(16)$ Cayley rotor update on basis plane `(u_idx, v_idx)`.
+- `robosnail_cayley_rotor_step_vectors(arena, u_vec, v_vec, alpha, norm_drift_out) -> i32`: Gram-Schmidt orthonormalizes arbitrary generator vectors `(u_vec, v_vec)` and applies the exact Rank-2 Cayley rotor.
+- `robosnail_cavity_csp_solve(arena, outer_side, frame_area, token_side_out) -> i32`: Solves the scale-invariant sheaf cavity CSP and registers the `CavityObject`.
+- `robosnail_set_contact_graph(arena, nodes, num_nodes, edges, num_edges) -> i32`: Loads contact nodes and edges with strict capacity bounds (`<= 64` nodes, `<= 128` edges).
+- `robosnail_solve_contact_sheaf(arena, ego_id, dx, dy, out_dx, out_dy) -> i32`: Propagates ego displacement across the active kinematic contact-chain sheaf.
+- `robosnail_get_diagnostics(arena, out_telemetry) -> i32`: Copies the 32-byte `DiagnosticsTelemetry` receipt struct.

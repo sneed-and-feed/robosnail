@@ -39,6 +39,7 @@ html, body {
   color: var(--text-main);
   font-family: var(--font-sans);
   font-size: 12px;
+  min-height: 100vh;
   height: 100vh;
   display: flex;
   flex-direction: column;
@@ -49,16 +50,21 @@ html, body {
   background: var(--bg-bezel);
   border-bottom: 1px solid var(--border-subtle);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 14px;
+  gap: 8px;
+  padding: 8px 14px;
   font-family: var(--font-mono);
   font-size: 11px;
+  flex-shrink: 0;
+  z-index: 10;
 }
 .brand {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   font-weight: 700;
   color: var(--cyan);
 }
@@ -71,7 +77,11 @@ html, body {
   font-size: 9px;
   text-transform: uppercase;
 }
-.pill-group { display: flex; gap: 8px; }
+.pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 .pill {
   display: flex;
   align-items: center;
@@ -80,16 +90,18 @@ html, body {
   border-radius: 4px;
   border: 1px solid var(--border-dim);
   background: var(--bg-deep);
+  white-space: nowrap;
 }
-.pill-dot { width: 6px; height: 6px; border-radius: 50%; }
+.pill-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
 .pill-dot.emerald { background: var(--emerald); box-shadow: 0 0 6px var(--emerald); }
 .pill-dot.cyan { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
 .pill-dot.amber { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
 
 .workspace-grid {
   display: grid;
-  grid-template-columns: 1fr 340px;
+  grid-template-columns: minmax(0, 1fr) 350px;
   flex: 1;
+  min-height: 0;
   overflow: hidden;
 }
 .viewport-pane {
@@ -98,25 +110,47 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
+  min-height: 280px;
+  overflow: hidden;
 }
 canvas#glcanvas {
   width: 100%;
   height: 100%;
   display: block;
+  touch-action: none;
+  cursor: grab;
+}
+canvas#glcanvas:active {
+  cursor: grabbing;
 }
 .viewport-overlay {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 14px;
+  left: 14px;
+  max-width: calc(100% - 28px);
   font-family: var(--font-mono);
   font-size: 11px;
-  background: rgba(10, 15, 23, 0.85);
+  background: rgba(10, 15, 23, 0.88);
   border: 1px solid var(--border-subtle);
   border-radius: 4px;
   padding: 8px 12px;
   pointer-events: none;
+  line-height: 1.45;
 }
 .viewport-overlay h4 { color: var(--cyan); margin-bottom: 4px; }
+.viewport-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  background: rgba(6, 9, 15, 0.8);
+  border: 1px solid var(--border-dim);
+  border-radius: 4px;
+  padding: 4px 8px;
+  pointer-events: none;
+}
 .sidebar-pane {
   background: var(--bg-panel);
   border-left: 1px solid var(--border-subtle);
@@ -124,13 +158,13 @@ canvas#glcanvas {
   flex-direction: column;
   overflow-y: auto;
   padding: 12px;
-  gap: 12px;
+  gap: 10px;
 }
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border-dim);
   border-radius: 6px;
-  padding: 12px;
+  padding: 11px;
 }
 .card h3 {
   font-family: var(--font-mono);
@@ -140,16 +174,18 @@ canvas#glcanvas {
   margin-bottom: 8px;
   display: flex;
   justify-content: space-between;
+  align-items: center;
 }
 .stat-row {
   display: flex;
   justify-content: space-between;
+  gap: 8px;
   margin-bottom: 4px;
   font-family: var(--font-mono);
   font-size: 11px;
 }
 .stat-label { color: var(--text-muted); }
-.stat-val { color: var(--text-bright); font-weight: 600; }
+.stat-val { color: var(--text-bright); font-weight: 600; text-align: right; }
 .stat-val.highlight { color: var(--emerald); }
 
 .btn-grid {
@@ -158,11 +194,17 @@ canvas#glcanvas {
   gap: 6px;
   margin-top: 8px;
 }
+.btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 8px;
+}
 button.ctrl-btn {
   background: var(--bg-input);
   border: 1px solid var(--border-subtle);
   color: var(--text-main);
-  padding: 8px 4px;
+  padding: 8px 6px;
   border-radius: 4px;
   font-family: var(--font-mono);
   font-size: 11px;
@@ -212,21 +254,89 @@ input[type="range"] {
 .lit-badge:hover {
   background: rgba(0, 240, 255, 0.18);
 }
+.sim-note {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin-top: 6px;
+}
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 5, 8, 0.82);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-dialog {
+  background: var(--bg-panel);
+  border: 1px solid var(--cyan);
+  border-radius: 6px;
+  width: min(820px, 100%);
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: var(--bg-bezel);
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  color: var(--cyan);
+}
+.modal-pre {
+  flex: 1;
+  overflow: auto;
+  padding: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-main);
+  background: var(--bg-deep);
+  user-select: text;
+}
+@media (max-width: 960px) {
+  html, body {
+    height: auto;
+    overflow: auto;
+  }
+  .workspace-grid {
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+  .viewport-pane {
+    height: 55vh;
+    min-height: 320px;
+  }
+  .sidebar-pane {
+    border-left: none;
+    border-top: 1px solid var(--border-subtle);
+    overflow-y: visible;
+  }
+}
 </style>
 </head>
 <body>
 <header class="annunciator-strip">
   <div class="brand">
     <span>ROBOSNAIL</span>
-    <span class="brand-badge">Embodied Spoke // v0.1.0</span>
+    <span class="brand-badge">Embodied Spoke // v0.1.1</span>
     <a class="lit-badge" href="https://arxiv.org/abs/2603.28562" target="_blank" rel="noopener">arXiv:2603.28562</a>
     <a class="lit-badge" href="https://arxiv.org/abs/2603.22286" target="_blank" rel="noopener">arXiv:2603.22286</a>
     <a class="lit-badge" href="https://arxiv.org/abs/2506.03133" target="_blank" rel="noopener">arXiv:2506.03133</a>
   </div>
   <div class="pill-group">
-    <div class="pill"><span class="pill-dot emerald"></span><span>SRAM: 714.3 KB (&lt;2.0 MB)</span></div>
+    <div class="pill"><span class="pill-dot emerald"></span><span>SRAM: 731,456 B (714.31 KB &lt; 2.0 MB)</span></div>
     <div class="pill"><span class="pill-dot emerald"></span><span>ALLOC: 0 HEAP</span></div>
-    <div class="pill"><span class="pill-dot cyan"></span><span>SPIKE RECOVERY: 1.0000</span></div>
+    <div class="pill"><span class="pill-dot cyan"></span><span>BCM2712 50M-REF SIM: 0.023% LLd</span></div>
     <div class="pill"><span class="pill-dot cyan"></span><span id="pill-drift">NORM DRIFT: 0.000e+00</span></div>
     <div class="pill"><span class="pill-dot amber"></span><span id="fps-counter">FPS: 60 Hz</span></div>
   </div>
@@ -236,10 +346,11 @@ input[type="range"] {
   <section class="viewport-pane">
     <canvas id="glcanvas"></canvas>
     <div class="viewport-overlay">
-      <h4>Kinematic Contact-Chain Sheaf &amp; Glare Filter 3D</h4>
+      <h4>Kinematic Contact-Chain Sheaf &amp; Glare Filter 3D (WebGL2)</h4>
       <div>Topology: SE(2) Stalks // Stencil-9 Beltrami Curl // SO(16) Cayley Rotor</div>
       <div id="status-line" style="color: var(--emerald); margin-top: 4px;">Status: Active Simulation (Non-Penetration Guard: ENGAGED)</div>
     </div>
+    <div class="viewport-hint">Drag/Touch: Orbit &amp; Pan | Wheel: Zoom | WASD/Arrows: Actuate | L: Wall Lock | R: Reset | H: C11 Header</div>
   </section>
 
   <aside class="sidebar-pane">
@@ -266,7 +377,7 @@ input[type="range"] {
         <div></div>
       </div>
       <div style="margin-top: 8px;">
-        <button class="ctrl-btn" style="width: 100%;" id="toggle-wall-btn" onclick="toggleWall()">Toggle Immovable Wall Lock</button>
+        <button class="ctrl-btn" style="width: 100%;" id="toggle-wall-btn" onclick="toggleWall()">Toggle Immovable Wall Lock [L]</button>
       </div>
     </div>
 
@@ -285,7 +396,6 @@ input[type="range"] {
       <div class="stat-row"><span class="stat-label">Morse Ring Buffer:</span><span class="stat-val highlight" id="stat-morse">Causal Deferral (256-sample)</span></div>
     </div>
 
-
     <div class="card">
       <h3>Rank-2 SO(16) Cayley Rotor</h3>
       <div class="range-group">
@@ -295,19 +405,42 @@ input[type="range"] {
       <div class="stat-row" style="margin-top: 8px;"><span class="stat-label">Radial Norm Drift:</span><span class="stat-val highlight" id="val-drift">0.000e+00</span></div>
       <div class="stat-row"><span class="stat-label">Isometry State:</span><span class="stat-val highlight">EXACT ORTHOGONAL</span></div>
     </div>
+
+    <div class="card">
+      <h3>ANSI C99/C11 ROS 2 C-ABI Export</h3>
+      <div class="stat-row"><span class="stat-label">Arena Size:</span><span class="stat-val">731,456 B (64B aligned)</span></div>
+      <div class="stat-row"><span class="stat-label">C-ABI Exports:</span><span class="stat-val highlight">11 Symbols</span></div>
+      <div class="btn-row">
+        <button class="ctrl-btn" onclick="openHeaderModal()">Inspect robosnail.h [H]</button>
+        <button class="ctrl-btn" onclick="downloadHeader()">Download robosnail.h</button>
+      </div>
+      <div class="sim-note">Cache telemetry reflects a 50M-reference cache simulation against Broadcom BCM2712 geometry (not measured on physical Raspberry Pi 5 hardware).</div>
+    </div>
   </aside>
 </main>
 
+<div class="modal-backdrop" id="header-modal" onclick="if(event.target===this) closeHeaderModal();">
+  <div class="modal-dialog">
+    <div class="modal-head">
+      <span>rust/robosnail_rs/include/robosnail.h (ANSI C99/C11/C++17)</span>
+      <div style="display:flex; gap:8px;">
+        <button class="ctrl-btn" onclick="downloadHeader()">Download</button>
+        <button class="ctrl-btn" onclick="closeHeaderModal()">Close [Esc]</button>
+      </div>
+    </div>
+    <pre class="modal-pre" id="header-preview"></pre>
+  </div>
+</div>
+
 <script>
-// --- WebGL2 Setup and Render Loop ---
+// --- WebGL2 Setup and High-DPI Render Loop ---
 const canvas = document.getElementById("glcanvas");
-const gl = canvas.getContext("webgl2");
+const gl = canvas.getContext("webgl2", { antialias: true, alpha: false });
 
 if (!gl) {
-  document.body.innerHTML = "<h2 style='color:red;padding:20px;'>WebGL2 not supported on this browser.</h2>";
+  document.body.innerHTML = "<h2 style='color:#ff2e55;padding:20px;font-family:monospace;'>WebGL2 is not supported on this browser.</h2>";
 }
 
-// Shader definitions
 const vsSource = `#version 300 es
 in vec3 a_position;
 in vec3 a_color;
@@ -328,21 +461,75 @@ void main() {
 }
 `;
 
-function createShader(gl, type, source) {
-  const shader = gl.createShader(type);
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
+function createShader(ctx, type, source) {
+  const shader = ctx.createShader(type);
+  ctx.shaderSource(shader, source);
+  ctx.compileShader(shader);
   return shader;
 }
 
-const program = gl.createProgram();
-gl.attachShader(program, createShader(gl, gl.VERTEX_SHADER, vsSource));
-gl.attachShader(program, createShader(gl, gl.FRAGMENT_SHADER, fsSource));
-gl.linkProgram(program);
+const program = gl ? gl.createProgram() : null;
+if (gl && program) {
+  gl.attachShader(program, createShader(gl, gl.VERTEX_SHADER, vsSource));
+  gl.attachShader(program, createShader(gl, gl.FRAGMENT_SHADER, fsSource));
+  gl.linkProgram(program);
+}
 
-const posLoc = gl.getAttribLocation(program, "a_position");
-const colLoc = gl.getAttribLocation(program, "a_color");
-const matLoc = gl.getUniformLocation(program, "u_matrix");
+const posLoc = gl ? gl.getAttribLocation(program, "a_position") : -1;
+const colLoc = gl ? gl.getAttribLocation(program, "a_color") : -1;
+const matLoc = gl ? gl.getUniformLocation(program, "u_matrix") : null;
+
+// Interactive Camera State (Pointer Events orbit / pan / zoom)
+let camYaw = 0.0;
+let camPitch = 0.22;
+let camZoom = 1.0;
+let camPanX = 0.0;
+let camPanY = 0.0;
+const activePointers = new Map();
+let lastPinchDist = 0.0;
+
+canvas.addEventListener("pointerdown", (e) => {
+  canvas.setPointerCapture(e.pointerId);
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  lastPinchDist = 0.0;
+});
+
+canvas.addEventListener("pointermove", (e) => {
+  if (!activePointers.has(e.pointerId)) return;
+  const prev = activePointers.get(e.pointerId);
+  const dx = e.clientX - prev.x;
+  const dy = e.clientY - prev.y;
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (activePointers.size === 1) {
+    if (e.shiftKey) {
+      camPanX = Math.max(-1.0, Math.min(1.0, camPanX + dx * 0.003));
+      camPanY = Math.max(-1.0, Math.min(1.0, camPanY - dy * 0.003));
+    } else {
+      camYaw += dx * 0.008;
+      camPitch = Math.max(-0.85, Math.min(0.85, camPitch + dy * 0.008));
+    }
+  } else if (activePointers.size === 2) {
+    const pts = Array.from(activePointers.values());
+    const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    if (lastPinchDist > 0.0) {
+      camZoom = Math.max(0.5, Math.min(2.5, camZoom * (dist / lastPinchDist)));
+    }
+    lastPinchDist = dist;
+  }
+});
+
+function releasePointer(e) {
+  activePointers.delete(e.pointerId);
+  lastPinchDist = 0.0;
+}
+canvas.addEventListener("pointerup", releasePointer);
+canvas.addEventListener("pointercancel", releasePointer);
+canvas.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.08 : 0.92;
+  camZoom = Math.max(0.5, Math.min(2.5, camZoom * factor));
+}, { passive: false });
 
 // Geometry state
 let wallLocked = false;
@@ -415,6 +602,11 @@ function resetPositions() {
   egoPos = [-0.6, 0.0];
   toolPos = [-0.3, 0.0];
   boxPos = [0.0, 0.0];
+  camYaw = 0.0;
+  camPitch = 0.22;
+  camZoom = 1.0;
+  camPanX = 0.0;
+  camPanY = 0.0;
   document.getElementById("status-line").innerText = "Status: Reset to Home Position";
   document.getElementById("status-line").style.color = "var(--cyan)";
 }
@@ -426,8 +618,141 @@ function toggleWall() {
   document.getElementById("stat-wall").style.color = wallLocked ? "var(--amber)" : "var(--text-bright)";
 }
 
+function buildRobosnailCHeader() {
+  return `/**
+ * @file robosnail.h
+ * @brief ANSI C99/C11/C++17 Header for sneed-and-feed/robosnail (ROS 2 C-ABI).
+ * License: CC0-1.0 (Public Domain)
+ */
+#ifndef ROBOSNAIL_H
+#define ROBOSNAIL_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#if defined(__cplusplus) && (__cplusplus >= 201103L)
+  #define ROBOSNAIL_STRUCT_ALIGN64 alignas(64)
+  #define ROBOSNAIL_MEMBER_ALIGN64
+  #define ROBOSNAIL_STATIC_ASSERT(cond, msg) static_assert(cond, msg)
+#elif defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 201112L)
+  #define ROBOSNAIL_STRUCT_ALIGN64 __attribute__((aligned(64)))
+  #define ROBOSNAIL_MEMBER_ALIGN64
+  #define ROBOSNAIL_STATIC_ASSERT(cond, msg) _Static_assert(cond, msg)
+#else
+  #define ROBOSNAIL_STRUCT_ALIGN64 __attribute__((aligned(64)))
+  #define ROBOSNAIL_MEMBER_ALIGN64
+  #define ROBOSNAIL_STATIC_ASSERT(cond, msg) typedef char robosnail_sa[(cond) ? 1 : -1]
+#endif
+
+#define ROBOSNAIL_GRID_SIZE 128
+#define ROBOSNAIL_MAX_PIXELS (128 * 128)
+#define ROBOSNAIL_RING_BUFFER_SIZE (ROBOSNAIL_MAX_PIXELS * 4)
+#define ROBOSNAIL_MAX_CONTACT_NODES 64
+#define ROBOSNAIL_MAX_CONTACT_EDGES 128
+#define ROBOSNAIL_ROTOR_DIM 16
+#define ROBOSNAIL_MAX_CAVITY_OBJECTS 32
+#define ROBOSNAIL_ARENA_SIZE_BYTES 731456
+
+typedef struct RoboContactNode {
+    uint32_t id; uint32_t color;
+    float x; float y; float theta;
+    float vx; float vy; float omega;
+    float mass; float radius;
+    uint32_t is_fixed; int32_t container_id;
+} RoboContactNode;
+
+typedef struct RoboContactEdge {
+    uint32_t u; uint32_t v;
+    float normal_x; float normal_y; float contact_distance;
+    uint32_t is_active; uint32_t edge_type; uint32_t _pad;
+} RoboContactEdge;
+
+typedef struct CavityObject {
+    uint32_t id; uint32_t color;
+    float outer_dim; float inner_area; float token_side;
+    float center_x; float center_y; uint32_t is_docked;
+} CavityObject;
+
+typedef struct DiagnosticsTelemetry {
+    float cable_spike_recovery_rate; float glare_rejection_rate; float max_norm_drift;
+    uint32_t total_contact_nodes; uint32_t total_contact_edges;
+    uint32_t cavity_csp_solved_count; uint32_t kinematic_chain_depth; uint32_t execution_cycles;
+} DiagnosticsTelemetry;
+
+typedef struct ROBOSNAIL_STRUCT_ALIGN64 RoboSnailArena {
+    ROBOSNAIL_MEMBER_ALIGN64 float input_frame[ROBOSNAIL_MAX_PIXELS];
+    float glare_frame[ROBOSNAIL_MAX_PIXELS];
+    float curl_filtered[ROBOSNAIL_MAX_PIXELS];
+    float cable_spikes[ROBOSNAIL_MAX_PIXELS];
+    float salience_map[ROBOSNAIL_MAX_PIXELS];
+    float scratch_buffer[ROBOSNAIL_MAX_PIXELS];
+    float ring_buffer[ROBOSNAIL_RING_BUFFER_SIZE];
+    uint8_t glare_mask[ROBOSNAIL_MAX_PIXELS];
+    uint8_t clock_mask[ROBOSNAIL_MAX_PIXELS];
+    uint8_t nope_mask[ROBOSNAIL_MAX_PIXELS];
+    uint8_t scratch_mask[ROBOSNAIL_MAX_PIXELS];
+    RoboContactNode nodes[ROBOSNAIL_MAX_CONTACT_NODES];
+    RoboContactEdge edges[ROBOSNAIL_MAX_CONTACT_EDGES];
+    CavityObject cavities[ROBOSNAIL_MAX_CAVITY_OBJECTS];
+    float rotor_A[ROBOSNAIL_ROTOR_DIM * ROBOSNAIL_ROTOR_DIM];
+    float rotor_R[ROBOSNAIL_ROTOR_DIM * ROBOSNAIL_ROTOR_DIM];
+    float rotor_v_in[ROBOSNAIL_ROTOR_DIM];
+    float rotor_v_out[ROBOSNAIL_ROTOR_DIM];
+    DiagnosticsTelemetry telemetry;
+    uint32_t num_nodes; uint32_t num_edges; uint32_t num_cavities;
+    uint32_t width; uint32_t height; uint32_t frame_counter;
+    uint8_t _padding[136];
+} RoboSnailArena;
+
+ROBOSNAIL_STATIC_ASSERT(sizeof(RoboSnailArena) == 731456, "RoboSnailArena size must be 731456 bytes");
+
+size_t robosnail_arena_size_bytes(void);
+void robosnail_arena_init(RoboSnailArena *arena, uint32_t width, uint32_t height);
+int32_t robosnail_load_glare_frame(RoboSnailArena *arena, const float *input_frame, const uint8_t *glare_mask, const float *true_cable_mask, uint32_t width, uint32_t height);
+int32_t robosnail_process_cable_glare(RoboSnailArena *arena, float *spike_recovery_out, float *glare_rejection_out);
+int32_t robosnail_set_rotor_input(RoboSnailArena *arena, const float *v_in);
+int32_t robosnail_cayley_rotor_step(RoboSnailArena *arena, uint32_t u_idx, uint32_t v_idx, float alpha, float *norm_drift_out);
+int32_t robosnail_cayley_rotor_step_vectors(RoboSnailArena *arena, const float *u_vec, const float *v_vec, float alpha, float *norm_drift_out);
+int32_t robosnail_cavity_csp_solve(RoboSnailArena *arena, float outer_side, float frame_area, float *token_side_out);
+int32_t robosnail_set_contact_graph(RoboSnailArena *arena, const RoboContactNode *nodes, uint32_t num_nodes, const RoboContactEdge *edges, uint32_t num_edges);
+int32_t robosnail_solve_contact_sheaf(RoboSnailArena *arena, uint32_t ego_id, float dx, float dy, float *out_dx, float *out_dy);
+int32_t robosnail_get_diagnostics(const RoboSnailArena *arena, DiagnosticsTelemetry *out_telemetry);
+
+#ifdef __cplusplus
+}
+#endif
+#endif /* ROBOSNAIL_H */
+`;
+}
+
+function openHeaderModal() {
+  document.getElementById("header-preview").textContent = buildRobosnailCHeader();
+  document.getElementById("header-modal").classList.add("open");
+}
+
+function closeHeaderModal() {
+  document.getElementById("header-modal").classList.remove("open");
+}
+
+function downloadHeader() {
+  const blob = new Blob([buildRobosnailCHeader()], { type: "text/x-c" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "robosnail.h";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 window.addEventListener("keydown", (e) => {
-  if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+  if (e.key === "Escape") {
+    closeHeaderModal();
+  } else if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
     e.preventDefault();
     actuateEgo(0, 1);
   } else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
@@ -441,6 +766,10 @@ window.addEventListener("keydown", (e) => {
     actuateEgo(1, 0);
   } else if (e.key === "r" || e.key === "R") {
     resetPositions();
+  } else if (e.key === "l" || e.key === "L") {
+    toggleWall();
+  } else if (e.key === "h" || e.key === "H") {
+    openHeaderModal();
   }
 });
 
@@ -459,34 +788,33 @@ function updateRotor(v) {
   document.getElementById("val-alpha").innerText = rotorAlpha.toFixed(2) + " rad";
 }
 
-// Geometry buffers
-const vao = gl.createVertexArray();
-gl.bindVertexArray(vao);
-const vbo = gl.createBuffer();
-gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+const vao = gl ? gl.createVertexArray() : null;
+const vbo = gl ? gl.createBuffer() : null;
+if (gl && vao && vbo) {
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  gl.enableVertexAttribArray(posLoc);
+  gl.vertexAttribPointer(posLoc, 3, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(colLoc);
+  gl.vertexAttribPointer(colLoc, 3, gl.FLOAT, false, 24, 12);
+}
 
-gl.enableVertexAttribArray(posLoc);
-gl.vertexAttribPointer(posLoc, 3, gl.FLOAT, false, 24, 0);
-gl.enableVertexAttribArray(colLoc);
-gl.vertexAttribPointer(colLoc, 3, gl.FLOAT, false, 24, 12);
-
-function pushQuad(verts, x, y, w, h, r, g, b) {
-  const x0 = x - w/2, x1 = x + w/2;
-  const y0 = y - h/2, y1 = y + h/2;
+function pushQuad(verts, x, y, z, w, h, r, g, b) {
+  const x0 = x - w / 2, x1 = x + w / 2;
+  const y0 = y - h / 2, y1 = y + h / 2;
   verts.push(
-    x0, y0, 0, r, g, b,
-    x1, y0, 0, r, g, b,
-    x1, y1, 0, r, g, b,
-    x0, y0, 0, r, g, b,
-    x1, y1, 0, r, g, b,
-    x0, y1, 0, r, g, b
+    x0, y0, z, r, g, b,
+    x1, y0, z, r, g, b,
+    x1, y1, z, r, g, b,
+    x0, y0, z, r, g, b,
+    x1, y1, z, r, g, b,
+    x0, y1, z, r, g, b
   );
 }
 
 let lastTime = performance.now();
 let frameCount = 0;
 
-// Shared IEEE-754 Float32 / Int32 bit-manipulation buffer for zero-alloc ULP stepping
 const _ulpBuf = new ArrayBuffer(4);
 const _ulpF32 = new Float32Array(_ulpBuf);
 const _ulpI32 = new Int32Array(_ulpBuf);
@@ -512,7 +840,7 @@ function exactSphereNormUlpPolish(v, targetSq = 1.0) {
   const n = v.length;
   const tSq = Math.fround(targetSq);
   if (!(tSq > 0.0) || !Number.isFinite(tSq)) return;
-  let normSq = sumSqF32(v);
+  const normSq = sumSqF32(v);
   if (!(normSq > 1e-30)) return;
   const invNorm = Math.fround(Math.sqrt(tSq) / Math.sqrt(normSq));
   let maxIdx = 0;
@@ -540,7 +868,6 @@ function exactSphereNormUlpPolish(v, targetSq = 1.0) {
   }
   if (sumSqF32(v) === tSq) return;
 
-  // 1-coordinate active ULP polish (strictly |v[i]| > 1e-12)
   for (let pass = 0; pass < 4; pass++) {
     let bestErr = Math.abs(sumSqF32(v) - tSq);
     if (bestErr === 0.0) return;
@@ -569,43 +896,8 @@ function exactSphereNormUlpPolish(v, targetSq = 1.0) {
       break;
     }
   }
-  if (sumSqF32(v) === tSq) return;
-
-  // 2-coordinate active-pair ULP fallback polish (strictly |v[i]| > 1e-12 && |v[j]| > 1e-12)
-  let bestErr = Math.abs(sumSqF32(v) - tSq);
-  let bestPair = null;
-  for (let i = 0; i < n; i++) {
-    const origI = v[i];
-    if (Math.abs(origI) <= 1e-12) continue;
-    for (let j = i + 1; j < n; j++) {
-      const origJ = v[j];
-      if (Math.abs(origJ) <= 1e-12) continue;
-      for (let duI = -12; duI <= 12; duI++) {
-        const candI = ulpAddF32(origI, duI);
-        v[i] = candI;
-        for (let duJ = -12; duJ <= 12; duJ++) {
-          if (duI === 0 && duJ === 0) continue;
-          const candJ = ulpAddF32(origJ, duJ);
-          v[j] = candJ;
-          const err = Math.abs(sumSqF32(v) - tSq);
-          if (err === 0.0) return;
-          if (err < bestErr) {
-            bestErr = err;
-            bestPair = [i, candI, j, candJ];
-          }
-        }
-      }
-      v[j] = origJ;
-    }
-    v[i] = origI;
-  }
-  if (bestPair) {
-    v[bestPair[0]] = bestPair[1];
-    v[bestPair[2]] = bestPair[3];
-  }
 }
 
-// SE(2) Cellular Contact-Chain Sheaf Coboundary Solver (Theorem 3.1: (delta v)_n(e) >= 0)
 function contactSheafSe2StepF32(nodes, edges, egoId, dx, dy) {
   if (egoId >= 0 && egoId < nodes.length) {
     if (nodes[egoId].immovable) {
@@ -618,7 +910,6 @@ function contactSheafSe2StepF32(nodes, edges, egoId, dx, dy) {
   }
   const nEdges = edges.length;
   for (let pass = 0; pass < 8; pass++) {
-    // Forward Gauss-Seidel sweep
     for (let e = 0; e < nEdges; e++) {
       const edge = edges[e];
       const u = nodes[edge.src];
@@ -649,7 +940,6 @@ function contactSheafSe2StepF32(nodes, edges, egoId, dx, dy) {
         }
       }
     }
-    // Backward Gauss-Seidel sweep (propagates wall lock back to ego)
     for (let e = nEdges - 1; e >= 0; e--) {
       const edge = edges[e];
       const u = nodes[edge.src];
@@ -688,9 +978,7 @@ function contactSheafSe2StepF32(nodes, edges, egoId, dx, dy) {
   return maxPenetration;
 }
 
-// 16D SO(16) Cayley Rotor state vector on S^15 (coordinates 12..15 kept at exact 0.0 to verify zero-coord preservation)
 const rotorState16 = new Float32Array(16);
-const rotorScratch16 = new Float32Array(16);
 for (let i = 0; i < 12; i++) rotorState16[i] = Math.sin((i + 1) * 0.61);
 for (let i = 12; i < 16; i++) rotorState16[i] = 0.0;
 exactSphereNormUlpPolish(rotorState16, 1.0);
@@ -713,63 +1001,6 @@ function cayleyRotorSo16StepF32(uIdx, vIdx, alpha, vVec) {
   return Math.abs(sumSqF32(vVec) - Math.fround(targetSq));
 }
 
-const _cayleyU16 = new Float32Array(16);
-const _cayleyV16 = new Float32Array(16);
-function cayleyRotorSo16VectorsF32(uVec, vVec, alpha, vIn, vOut) {
-  if (!vOut) vOut = vIn;
-  const targetSq = sumSqF32(vIn);
-  let normUSq = 0.0;
-  for (let i = 0; i < 16; i++) {
-    const ui = Number.isFinite(uVec[i]) ? uVec[i] : 0.0;
-    _cayleyU16[i] = ui;
-    normUSq += ui * ui;
-  }
-  if (normUSq <= 1e-24) {
-    for (let i = 0; i < 16; i++) vOut[i] = Math.fround(vIn[i]);
-    return 0.0;
-  }
-  const invNormU = 1.0 / Math.sqrt(normUSq);
-  for (let i = 0; i < 16; i++) _cayleyU16[i] = Math.fround(_cayleyU16[i] * invNormU);
-
-  let dotUV = 0.0;
-  for (let i = 0; i < 16; i++) {
-    const vi = Number.isFinite(vVec[i]) ? vVec[i] : 0.0;
-    _cayleyV16[i] = vi;
-    dotUV += _cayleyU16[i] * vi;
-  }
-  let normVSq = 0.0;
-  for (let i = 0; i < 16; i++) {
-    const viOrtho = _cayleyV16[i] - dotUV * _cayleyU16[i];
-    _cayleyV16[i] = viOrtho;
-    normVSq += viOrtho * viOrtho;
-  }
-  if (normVSq <= 1e-24) {
-    for (let i = 0; i < 16; i++) vOut[i] = Math.fround(vIn[i]);
-    return 0.0;
-  }
-  const invNormV = 1.0 / Math.sqrt(normVSq);
-  for (let i = 0; i < 16; i++) _cayleyV16[i] = Math.fround(_cayleyV16[i] * invNormV);
-
-  const a = Number.isFinite(alpha) ? Math.fround(alpha) : 0.0;
-  const a2 = a * a;
-  const invDenom = 1.0 / (1.0 + a2);
-  const diagMinusOne = (-2.0 * a2) * invDenom; // (1 - a^2)/(1 + a^2) - 1 = -2a^2/(1 + a^2)
-  const coeffCross = (2.0 * a) * invDenom;     // 2a/(1 + a^2)
-  let dotU = 0.0, dotV = 0.0;
-  for (let i = 0; i < 16; i++) {
-    dotU += _cayleyU16[i] * vIn[i];
-    dotV += _cayleyV16[i] * vIn[i];
-  }
-  const scaleU = diagMinusOne * dotU + coeffCross * dotV;
-  const scaleV = -coeffCross * dotU + diagMinusOne * dotV;
-  for (let i = 0; i < 16; i++) {
-    vOut[i] = Math.fround(vIn[i] + scaleU * _cayleyU16[i] + scaleV * _cayleyV16[i]);
-  }
-  exactSphereNormUlpPolish(vOut, targetSq);
-  return Math.abs(sumSqF32(vOut) - Math.fround(targetSq));
-}
-
-// Discrete 3-point Morse ring-buffer with 1-sample causal deferral
 const morseHistory = new Float32Array(256);
 const morseScratch = new Float32Array(256);
 let simStepCount = 0;
@@ -787,7 +1018,6 @@ function updateMorseTelemetry() {
   }
   morseHistory[hIdx] = Number.isFinite(sample) ? sample : 0.0;
 
-  // 256-sample strided median & MAD floor (Number.isFinite sanitized)
   for (let i = 0; i < 256; i++) {
     const v = morseHistory[i];
     morseScratch[i] = Number.isFinite(v) ? Math.abs(v) : 0.0;
@@ -803,14 +1033,12 @@ function updateMorseTelemetry() {
   const mad = 0.5 * (morseScratch[127] + morseScratch[128]);
   const madFloor = Math.max(0.2, med + 5.5 * 1.4826 * mad);
 
-  // 3-point discrete Morse innovation with 1-sample causal deferral at (t - 1): Delta_- * Delta_+ > 0
   const midSample = morseHistory[(hIdx + 255) % 256];
   const prev2Sample = morseHistory[(hIdx + 254) % 256];
   const dMinus = midSample - prev2Sample;
   const dPlus = midSample - morseHistory[hIdx];
   const isMorseCritical = simStepCount >= 2 && (dMinus * dPlus > 0) && (Math.abs(midSample) > madFloor);
 
-  // Advance live 16D SO(16) Cayley rotor state on active subspace (0..11) and update genuine float32 norm drift
   const normDrift = cayleyRotorSo16StepF32(simStepCount % 12, (simStepCount + 3) % 12, rotorAlpha * 0.05, rotorState16);
   const driftEl = document.getElementById("val-drift");
   if (driftEl) driftEl.innerText = normDrift.toExponential(3);
@@ -824,10 +1052,23 @@ function updateMorseTelemetry() {
     el.innerText = isMorseCritical ? `CRITICAL GLINT (hIdx: ${hIdx})` : `STABLE (hIdx: ${hIdx})`;
     el.style.color = isMorseCritical ? "var(--crimson)" : "var(--emerald)";
   }
-  return { hIdx, sample: morseHistory[hIdx], midSample, prev2Sample, isMorseCritical, normDrift, maxPenetration: latestCoboundaryPenetration };
+}
+
+function buildOrbitMatrix(aspect) {
+  const cy = Math.cos(camYaw), sy = Math.sin(camYaw);
+  const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
+  const sx = camZoom / Math.max(0.5, aspect);
+  const sz = camZoom;
+  return new Float32Array([
+    cy * sx,          sy * sp * sz,     -sy * cp * 0.35, 0,
+    0,                cp * sz,          sp * 0.35,       0,
+    sy * sx,         -cy * sp * sz,     cy * cp * 0.35,  0,
+    camPanX,          camPanY,          0,               1
+  ]);
 }
 
 function render(now) {
+  if (!gl) return;
   frameCount++;
   updateMorseTelemetry();
   if (now - lastTime >= 1000) {
@@ -837,75 +1078,68 @@ function render(now) {
     lastTime = now;
   }
 
-
-  // Handle canvas resize
-  const displayWidth  = canvas.clientWidth;
-  const displayHeight = canvas.clientHeight;
+  // High-DPI devicePixelRatio canvas scaling
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const displayWidth = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+  const displayHeight = Math.max(1, Math.floor(canvas.clientHeight * dpr));
   if (canvas.width !== displayWidth || canvas.height !== displayHeight) {
-    canvas.width  = displayWidth;
+    canvas.width = displayWidth;
     canvas.height = displayHeight;
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
 
+  gl.enable(gl.DEPTH_TEST);
   gl.clearColor(0.015, 0.02, 0.035, 1.0);
-  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
   gl.useProgram(program);
   gl.bindVertexArray(vao);
 
   const verts = [];
 
-  // 1. Draw floor glare plane (bottom half)
+  // 1. Floor glare plane
   const gAlpha = glareIntensity;
-  pushQuad(verts, 0.0, -0.6, 2.0, 0.5, 0.15 * gAlpha, 0.25 * gAlpha, 0.35 * gAlpha);
+  pushQuad(verts, 0.0, -0.58, -0.04, 2.0, 0.5, 0.15 * gAlpha, 0.25 * gAlpha, 0.35 * gAlpha);
 
-  // 2. Draw 2mm thin cable under glare
+  // 2. 2mm thin cable under glare
   const cThick = 0.015 * (cableDiam / 2.0);
-  pushQuad(verts, 0.0, -0.6, 1.8, cThick, 0.0, 0.95, 0.6);
+  pushQuad(verts, 0.0, -0.58, 0.0, 1.8, cThick, 0.0, 0.95, 0.6);
 
-  // 3. Draw Ego Robot End-Effector (Cyan)
-  pushQuad(verts, egoPos[0], egoPos[1], 0.18, 0.18, 0.0, 0.94, 1.0);
+  // 3. Ego Robot End-Effector (Cyan)
+  pushQuad(verts, egoPos[0], egoPos[1], 0.04, 0.18, 0.18, 0.0, 0.94, 1.0);
 
-  // 4. Draw Intermediate Tool (Gold)
-  pushQuad(verts, toolPos[0], toolPos[1], 0.16, 0.16, 1.0, 0.72, 0.0);
+  // 4. Intermediate Tool (Gold)
+  pushQuad(verts, toolPos[0], toolPos[1], 0.04, 0.16, 0.16, 1.0, 0.72, 0.0);
 
-  // 5. Draw Box Obstacle (Purple)
-  pushQuad(verts, boxPos[0], boxPos[1], 0.15, 0.15, 0.72, 0.27, 1.0);
+  // 5. Box Obstacle (Purple)
+  pushQuad(verts, boxPos[0], boxPos[1], 0.04, 0.15, 0.15, 0.72, 0.27, 1.0);
 
-  // 6. Draw Immovable Wall (Red / Slate)
+  // 6. Immovable Wall (Red / Slate)
   if (wallLocked) {
-    pushQuad(verts, wallPos[0], wallPos[1], 0.10, 0.40, 1.0, 0.18, 0.33);
+    pushQuad(verts, wallPos[0], wallPos[1], 0.05, 0.10, 0.40, 1.0, 0.18, 0.33);
   } else {
-    pushQuad(verts, wallPos[0], wallPos[1], 0.08, 0.40, 0.18, 0.25, 0.35);
+    pushQuad(verts, wallPos[0], wallPos[1], 0.02, 0.08, 0.40, 0.18, 0.25, 0.35);
   }
 
-  // 7. Draw SO(16) Cayley Rotor Rotating Wireframe Sphere / Disc (Top Right)
+  // 7. SO(16) Cayley Rotor Rotating Disc (Top Right)
   const angle = (now * 0.001) + rotorAlpha;
-  const rx = 0.65, ry = 0.55, rRad = 0.22;
+  const rx = 0.65, ry = 0.52, rRad = 0.22;
   const steps = 32;
   for (let i = 0; i < steps; i++) {
     const t0 = (i / steps) * Math.PI * 2 + angle;
     const t1 = ((i + 1) / steps) * Math.PI * 2 + angle;
     verts.push(
-      rx + Math.cos(t0) * rRad, ry + Math.sin(t0) * rRad, 0, 0.0, 0.94, 1.0,
-      rx + Math.cos(t1) * rRad, ry + Math.sin(t1) * rRad, 0, 0.0, 0.94, 1.0,
-      rx, ry, 0, 0.05, 0.15, 0.25
+      rx + Math.cos(t0) * rRad, ry + Math.sin(t0) * rRad, 0.02, 0.0, 0.94, 1.0,
+      rx + Math.cos(t1) * rRad, ry + Math.sin(t1) * rRad, 0.02, 0.0, 0.94, 1.0,
+      rx, ry, 0.02, 0.05, 0.15, 0.25
     );
   }
 
   gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.DYNAMIC_DRAW);
 
-  // Simple orthographic identity matrix
-  const aspect = canvas.width / canvas.height;
-  const mat = [
-    1 / aspect, 0, 0, 0,
-    0, 1, 0, 0,
-    0, 0, 1, 0,
-    0, 0, 0, 1
-  ];
-  gl.uniformMatrix4fv(matLoc, false, mat);
-
+  const aspect = canvas.width / Math.max(1, canvas.height);
+  gl.uniformMatrix4fv(matLoc, false, buildOrbitMatrix(aspect));
   gl.drawArrays(gl.TRIANGLES, 0, verts.length / 6);
 
   requestAnimationFrame(render);

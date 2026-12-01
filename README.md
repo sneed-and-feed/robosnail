@@ -1,41 +1,46 @@
 # RoboSnail: Embodied Robotics Spoke — Contact-Chain Sheaves, 2mm Cable Glare Suppression & Online $\mathfrak{so}(16)$ Cayley Rotor Adaptation
 
 [![CI](https://github.com/sneed-and-feed/robosnail/actions/workflows/ci.yml/badge.svg)](https://github.com/sneed-and-feed/robosnail/actions/workflows/ci.yml)
-[![Rust Kernel](https://img.shields.io/badge/rust-%23!%5Bno__std%5D%20arena-brightgreen.svg)](rust/robosnail_rs)
-[![Python Tests](https://img.shields.io/badge/pytest-5%2F5%20pass-brightgreen.svg)](tests/test_robosnail.py)
+[![Rust Kernel](https://img.shields.io/badge/rust-%23!%5Bno__std%5D%20Quad--SIMD-brightgreen.svg)](rust/robosnail_rs)
+[![C11 Header](https://img.shields.io/badge/C99%2FC11%2FC%2B%2B17-robosnail.h-blue.svg)](rust/robosnail_rs/include/robosnail.h)
+[![Python Tests](https://img.shields.io/badge/pytest-6%2F6%20pass-brightgreen.svg)](tests/test_robosnail.py)
 [![SRAM Footprint](https://img.shields.io/badge/SRAM-731%20KB%20%2F%20%3C2.0%20MB-blue.svg)](results/robosnail_evaluation_summary.json)
 [![Control Loop](https://img.shields.io/badge/loop-%E2%89%A550%20Hz%20%7C%2060%20Hz%20WebGL2-blueviolet.svg)](studio/robosnail_portable_studio.html)
-[![Lean 4 Verified](https://img.shields.io/badge/lean%204-0%20sorry-success.svg)](formalization/OcclusionTriad.lean)
+[![Lean 4 Verified](https://img.shields.io/badge/lean%204-32%20theorems%20%7C%200%20sorry-success.svg)](formalization/OcclusionTriad.lean)
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0--1.0-lightgrey.svg)](LICENSE)
 
-**RoboSnail** is the embodied robotics and physical manipulation spoke of [**Project DarkSnail**](https://github.com/sneed-and-feed/projectdarksnail). It provides an allocation-free `#![no_std]` Rust arena kernel (`RoboSnailArena`), ROS 2 C-ABI bindings, a Python evaluation harness, and a zero-dependency single-file WebGL2 3D tactical simulation studio (`studio/robosnail_portable_studio.html`) for relational contact-graph predicate induction, $\mathrm{SE}(2)/\mathrm{SE}(3)$ kinematic contact-chain sheaf propagation, 2mm thin-cable specular floor glare suppression, scale-invariant sheaf cavity docking, and online Rank-2 $\mathfrak{so}(16)$ Cayley rotor Test-Time Training (TTT).
+**RoboSnail** is the embodied robotics and physical manipulation spoke of [**Project DarkSnail**](https://github.com/sneed-and-feed/projectdarksnail). It provides an allocation-free `#![no_std]` Rust Quad-SIMD arena kernel (`RoboSnailArena`), an ANSI C99/C11/C++17 ROS 2 header (`rust/robosnail_rs/include/robosnail.h`), 64-byte aligned Python FFI bindings, and a zero-dependency single-file WebGL2 3D tactical simulation studio (`studio/robosnail_portable_studio.html`) for relational contact-graph predicate induction, $\mathrm{SE}(2)/\mathrm{SE}(3)$ kinematic contact-chain sheaf propagation, 2mm thin-cable specular floor glare suppression, scale-invariant sheaf cavity docking, and online Rank-2 $\mathfrak{so}(16)$ Cayley rotor Test-Time Training (TTT).
 
 - **Repository**: [https://github.com/sneed-and-feed/robosnail](https://github.com/sneed-and-feed/robosnail)
-- **Machine-Checked Foundation**: [`formalization/OcclusionTriad.lean`](formalization/OcclusionTriad.lean) (`815` lines, `0 sorry`, `0` custom axioms)
+- **Machine-Checked Foundation**: [`formalization/OcclusionTriad.lean`](formalization/OcclusionTriad.lean) (`822` lines, `32` theorems, `0 sorry`, standard axioms only)
+- **ANSI C99/C11/C++17 Header**: [`rust/robosnail_rs/include/robosnail.h`](rust/robosnail_rs/include/robosnail.h) (`11` exported C-ABI symbols)
 - **Architecture Specification**: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 
 ---
 
 ## 1. Architectural Highlights
 
-1. **SRAM-Resident Bare-Metal Arena (`< 2.0 MB` L2 SRAM, `0` Dynamic Allocations)**:
-   - `RoboSnailArena` occupies `731,296 B` of active state buffers (`731,456 B` with 64-byte cache-line alignment padding, `34.88%` of the `2.0 MB` / `2,097,152 B` SRAM budget), verified at compile time via `const _: () = assert!(core::mem::size_of::<RoboSnailArena>() <= 2_097_152);`.
-   - Zero heap allocations (`#![no_std]`, zero `alloc`), achieving a `0.023%` L1/LLd data cache miss rate on Broadcom BCM2712 ARM Cortex-A76 hardware and sustaining a deterministic $\ge 50\text{ Hz}$ real-time perception-and-control loop (`60 Hz` in the interactive WebGL2 studio).
-2. **Relational Contact-Graph Predicate Induction & Kinematic Contact-Chain Sheaf** — $(\mathcal G_{\text{contact}}(F_t))$ in $\mathrm{SE}(2)/\mathrm{SE}(3)$:
+1. **SRAM-Resident Bare-Metal Arena (`< 2.0 MB` SRAM, `0` Dynamic Allocations)**:
+   - `RoboSnailArena` occupies `731,456 B` (`11,429` 64-byte cache lines, `34.88%` of the `2.0 MB` / `2,097,152 B` SRAM budget), verified at compile time via `assert!(size_of::<RoboSnailArena>() == 731_456);` and C11 `_Static_assert`.
+   - Zero heap allocations (`#![no_std]`, zero `alloc`, `0` imported heap allocators in PE/ELF/Mach-O symbol-table audit). Achieves a `0.023%` (`0.02286%`) LLd miss rate in a 50M-reference cache simulation against Broadcom BCM2712 geometry (not measured on physical Raspberry Pi 5 hardware) and sustains a deterministic $\ge 50\text{ Hz}$ real-time perception-and-control loop (`60 Hz` in the interactive WebGL2 studio).
+2. **Quad-SIMD Portable Execution & ANSI C99/C11/C++17 ABI**:
+   - Compiles cleanly across `x86_64` (AVX2+FMA / SSE2), `aarch64` (NEON on Linux & Apple Silicon), and `wasm32-unknown-unknown` (scalar & `simd128`) with `0` Clippy warnings under `-D warnings`.
+   - Exposes `11` C-ABI symbols declared in [`rust/robosnail_rs/include/robosnail.h`](rust/robosnail_rs/include/robosnail.h) (`gcc -std=c99`, `gcc -std=c11`, `g++ -std=c++17` `-Wall -Wextra -Wpedantic -Werror` verified) with 64-byte alignment, null, bounds, and NaN/Inf guards.
+3. **Relational Contact-Graph Predicate Induction & Kinematic Contact-Chain Sheaf** — $(\mathcal G_{\text{contact}}(F_t))$ in $\mathrm{SE}(2)/\mathrm{SE}(3)$:
    - Induces a cellular contact graph $\mathcal G_{\text{contact}}(F_t) = (V_t, E_t)$ directly from sensory frames, assigning each rigid component a twist stalk in the Lie algebra $\mathfrak{se}(2)$ (`[vx, vy, omega]`) or $\mathfrak{se}(3)$.
    - Enforces the unilateral non-penetration coboundary condition $\delta\mathbf v(e) \ge 0$ along directed contact normals, propagating multi-body push chains, rigid container nesting co-movement (`edge_type = 1`), and instantaneous displacement collapse (`(0.0, 0.0)`) upon encountering immovable wall boundaries (`is_fixed = 1`).
-3. **`BeltramiCallosalShell` 2mm Thin-Cable Specular Glare Filter**:
-   - Evaluates a 9-tap directional exterior-curl stencil across 4 transverse axes (horizontal, vertical, and two diagonals) to separate smooth isotropic warehouse floor reflections from high-curvature 1–2 px filaments.
+4. **`BeltramiCallosalShell` 2mm Thin-Cable Specular Glare Filter**:
+   - Evaluates a SIMD-accelerated 9-tap directional exterior-curl stencil across 4 transverse axes (horizontal, vertical, and two diagonals) to separate smooth isotropic warehouse floor reflections from high-curvature 1–2 px filaments.
    - Achieves **`1.0000` (`100.0%`) spike recovery** on 2mm thin cables submerged in bright specular glare alongside **`100.0%` diffuse glare rejection**.
-4. **Action-Conditioned Clutter Splitting** — $(\mathcal H_{\text{clock}} \oplus \mathcal H_{\text{nope}})$:
+5. **Action-Conditioned Clutter Splitting** — $(\mathcal H_{\text{clock}} \oplus \mathcal H_{\text{nope}})$:
    - Decomposes sensory flux into orthogonal subspaces: $\mathcal H_{\text{clock}}$ (`clock_mask`) quarantines periodic, zero-net-displacement background clutter (oscillating cooling fans, conveyor belt rollers, and lighting flicker with cyclic recurrence `F_{t+1} = F_{t-k}`), while `nope_mask` isolates irreversible action-driven state transitions and physical contact events.
-5. **Scale-Invariant Sheaf Cavity CSP** — $(S_{\text{tok}} = \sqrt{S_{\text{ref}}^2 - A_{\text{ref}}})$:
+6. **Scale-Invariant Sheaf Cavity CSP** — $(S_{\text{tok}} = \sqrt{S_{\text{ref}}^2 - A_{\text{ref}}})$:
    - Solves topological peg-in-hole assembly and hollow-frame docking in closed form from outer bounding reference dimension `S_ref` and solid frame area `A_ref`, achieving `0.000e+00` dimensional error across arbitrary workspace scales.
-6. **Online Rank-2 Cayley Rotor Test-Time Adaptation** — $(\mathfrak{so}(16) \to \mathrm{SO}(16))$:
-   - Adapts latent policy/kinematic representations under unmodeled actuator wear, joint friction, or payload shifts via a closed-form Rank-2 wedge generator $A = \alpha (e_u e_v^\top - e_v e_u^\top) \in \mathfrak{so}(16)$ lifted to the orthogonal rotor $R = (I - A)(I + A)^{-1} \in \mathrm{SO}(16)$.
+7. **Online Rank-2 Cayley Rotor Test-Time Adaptation** — $(\mathfrak{so}(16) \to \mathrm{SO}(16))$:
+   - Adapts latent policy/kinematic representations under unmodeled actuator wear, joint friction, or payload shifts via a closed-form Rank-2 wedge generator $A = \alpha (e_u e_v^\top - e_v e_u^\top) \in \mathfrak{so}(16)$ (or Gram-Schmidt orthonormalized vector pairs `u, v`) lifted to the orthogonal rotor $R = (I - A)(I + A)^{-1} \in \mathrm{SO}(16)$.
    - Guarantees exact **`0.000e+00` Euclidean norm drift** ($\lVert R v \rVert_2 = \lVert v \rVert_2$) across unlimited online adaptation steps without matrix inversion overhead.
-7. **Portable Zero-Install WebGL2 3D Studio (`studio/robosnail_portable_studio.html`)**:
-   - Self-contained single-file HTML5/WebGL2 robotics workstation with zero external CDN dependencies, interactive multi-body push/docking actuation, live Beltrami cable-glare inspection, and real-time telemetry receipts.
+8. **Portable Zero-Install WebGL2 3D Studio (`studio/robosnail_portable_studio.html`)**:
+   - Self-contained single-file HTML5/WebGL2 robotics workstation with High-DPI `devicePixelRatio` scaling, responsive layout, Pointer Events touch orbit/pan/zoom, keyboard shortcuts, C11 header export, and live telemetry receipts.
 
 ---
 
@@ -113,21 +118,21 @@ Applying $v_{\text{out}} = R v$ preserves the Euclidean norm to machine precisio
 
 ## 3. Verified Benchmark Telemetry
 
-Measured results from [`results/robosnail_evaluation_summary.json`](results/robosnail_evaluation_summary.json):
+Measured results from [`results/robosnail_evaluation_summary.json`](results/robosnail_evaluation_summary.json) and [`results/bcm2712_cache_receipts.json`](results/bcm2712_cache_receipts.json):
 
 | Benchmark Metric | Measured Value | Target / Budget | Status |
 | :--- | :--- | :--- | :--- |
-| `RoboSnailArena` Active Payload / Aligned Size | `731,296 B` (`731,456 B` aligned, `34.88%`) | $\le 2,097,152\text{ B}$ (`2.0 MB` SRAM) | PASS |
-| Dynamic Heap Allocations | `0` (`#![no_std]`) | `0` allocations | PASS |
-| BCM2712 Cortex-A76 LLd Cache Miss Rate | `0.023%` | $< 0.10\%$ | PASS |
+| `RoboSnailArena` Aligned Footprint | `731,456 B` (`11,429` lines, `34.88%`) | $\le 2,097,152\text{ B}$ (`2.0 MB` SRAM) | PASS |
+| Dynamic Heap Allocations | `0` (`#![no_std]`, `11/11` C-ABI symbols) | `0` allocations | PASS |
+| BCM2712 50M-Reference Cache Simulation LLd Miss | `0.02286%` (`11,429` compulsory misses; simulated, not physical Pi 5) | $< 0.05\%$ | PASS |
 | Real-Time Control & WebGL2 Loop Rate | `60.0 Hz` (`< 0.5 ms` kernel step) | $\ge 50\text{ Hz}$ | PASS |
 | `BeltramiCallosalShell` 2mm Cable Spike Recovery | `1.0000` (`100.0%`) | $\ge 0.9900$ | PASS |
 | Specular Floor Glare Rejection Rate | `1.0000` (`100.0%`) | $\ge 0.9500$ | PASS |
 | Online Rank-2 $\mathfrak{so}(16)$ Cayley Rotor Drift | `0.000e+00` | $\le 1.0\text{e}-6$ | PASS |
 | Scale-Invariant Cavity CSP Error (`S_ref` in `{8, 10}`) | `0.000e+00` ($S_{\text{tok}} \in \lbrace 4.0, 6.0 \rbrace$) | $\le 1.0\text{e}-4$ | PASS |
 | Kinematic Contact-Chain Sheaf & Wall Lock | Exact Push, Nesting & `(0.0, 0.0)` Lock | Unilateral $\delta\mathbf v(e) \ge 0$ | PASS |
-| Lean 4 Formalization (`OcclusionTriad.lean`) | `0 sorry`, `0` custom axioms (`815` lines) | `0 sorry` | PASS |
-| Automated Test Suites (`cargo test` & `pytest`) | `5 / 5` Rust + `5 / 5` Python passed | `100%` pass | PASS |
+| Lean 4 Formalization (`OcclusionTriad.lean`) | `32` theorems, `0 sorry`, standard axioms (`822` lines) | `0 sorry` | PASS |
+| Automated Test Suites (`cargo test` & `pytest`) | `6 / 6` Rust + `6 / 6` Python (`TRIAD_REQUIRE_NATIVE=1`) | `100%` pass | PASS |
 
 ---
 
@@ -136,31 +141,38 @@ Measured results from [`results/robosnail_evaluation_summary.json`](results/robo
 ```text
 robosnail/
 ├── Cargo.toml                              # Root Rust workspace configuration
-├── pyproject.toml                          # Python package & pytest configuration
+├── pyproject.toml                          # PEP 639 Python package & pytest configuration
 ├── CITATION.cff                            # Citation metadata
 ├── LICENSE                                 # CC0 1.0 Universal public domain dedication
 ├── README.md                               # Publication-grade spoke documentation
 ├── docs/
 │   └── ARCHITECTURE.md                     # Detailed mathematical & systems architecture
 ├── formalization/
-│   └── OcclusionTriad.lean                 # Lean 4 machine-checked proofs (815 lines, 0 sorry)
+│   ├── lean-toolchain                      # Lean 4 v4.34.0-rc2 toolchain pin
+│   ├── lakefile.toml                       # Standalone Lake package configuration
+│   ├── lake-manifest.json                  # Pinned Mathlib dependency manifest
+│   └── OcclusionTriad.lean                 # Lean 4 machine-checked proofs (822 lines, 32 theorems)
 ├── rust/
 │   └── robosnail_rs/
-│       ├── Cargo.toml                      # #![no_std] cdylib/rlib crate configuration
+│       ├── Cargo.toml                      # #![no_std] cdylib/rlib/staticlib crate configuration
+│       ├── include/
+│       │   └── robosnail.h                 # ANSI C99/C11/C++17 ROS 2 C-ABI header (11 symbols)
 │       └── src/
-│           └── lib.rs                      # Static RoboSnailArena (< 2.0 MB) & ROS 2 C-ABI
+│           └── lib.rs                      # Static RoboSnailArena (731,456 B) & Quad-SIMD kernels
 ├── robosnail/
 │   ├── __init__.py                         # Python package exports
-│   └── arena.py                            # C-ABI ctypes bridge & reference fallback
+│   ├── py.typed                            # PEP 561 typing marker
+│   └── arena.py                            # 64B-aligned C-ABI ctypes bridge & reference fallback
 ├── scripts/
-│   ├── audit_gfm_math.py                   # GitHub Flavored Markdown & KaTeX math linter
+│   ├── audit_gfm_math.py                   # 22-rule GFM & KaTeX math linter
 │   ├── evaluate_robosnail.py               # Live evaluation & receipt generator
-│   └── verify_bcm2712_arena.py             # Broadcom BCM2712 Cortex-A76 cache hierarchy verifier
+│   └── verify_bcm2712_arena.py             # Broadcom BCM2712 50M-ref cache sim & binary auditor
 ├── studio/
-│   └── robosnail_portable_studio.html      # Zero-dependency 60 Hz WebGL2 3D robotics studio
+│   └── robosnail_portable_studio.html      # Zero-dependency High-DPI 60 Hz WebGL2 3D robotics studio
 ├── tests/
-│   └── test_robosnail.py                   # Pytest verification suite (5 tests)
+│   └── test_robosnail.py                   # Pytest parity & validation suite (6 tests)
 └── results/
+    ├── bcm2712_cache_receipts.json         # 50M-ref BCM2712 cache simulation & binary audit receipts
     └── robosnail_evaluation_summary.json   # Verified benchmark telemetry receipts
 ```
 
@@ -168,23 +180,26 @@ robosnail/
 
 ## 5. Build, Verification & Quickstart
 
-### 1. Rust `#![no_std]` Arena Kernel
+### 1. Rust `#![no_std]` Quad-SIMD Kernel & C11 Header Verification
 
 ```bash
-cargo test --release
-cargo build --release
+cargo clippy --manifest-path rust/robosnail_rs/Cargo.toml --release --all-targets -- -D warnings
+cargo test --manifest-path rust/robosnail_rs/Cargo.toml --release
+cargo build --manifest-path rust/robosnail_rs/Cargo.toml --release
+gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -fsyntax-only -x c rust/robosnail_rs/include/robosnail.h
 ```
 
-### 2. Python C-ABI Bridge & Pytest Suite
+### 2. Python C-ABI Bridge, Pytest Suite & BCM2712 Cache Simulation
 
 ```bash
-pytest -o pythonpath=. tests/test_robosnail.py -v
+TRIAD_REQUIRE_NATIVE=1 pytest tests/test_robosnail.py -v
+python scripts/verify_bcm2712_arena.py --no-write
 python scripts/audit_gfm_math.py README.md docs/ARCHITECTURE.md
 ```
 
 ### 3. Zero-Install WebGL2 3D Robotics Studio
 
-Open [`studio/robosnail_portable_studio.html`](studio/robosnail_portable_studio.html) directly in any modern browser (Chrome, Edge, Firefox, Safari) to inspect the 60 Hz 3D kinematic contact-chain sheaf, 2mm cable glare filter, cavity CSP docking, and online $\mathfrak{so}(16)$ Cayley rotor telemetry.
+Open [`studio/robosnail_portable_studio.html`](studio/robosnail_portable_studio.html) directly in any modern browser (Chrome, Edge, Firefox, Safari) to inspect the High-DPI 60 Hz 3D kinematic contact-chain sheaf, 2mm cable glare filter, cavity CSP docking, online $\mathfrak{so}(16)$ Cayley rotor telemetry, and ANSI C11 header export.
 
 ---
 
@@ -195,7 +210,7 @@ Open [`studio/robosnail_portable_studio.html`](studio/robosnail_portable_studio.
   author       = {Cohen, Noah},
   title        = {RoboSnail: Embodied Robotics Spoke for Contact-Chain Sheaf Propagation, 2mm Cable Glare Suppression and Online so(16) Cayley Rotor Adaptation},
   year         = {2026},
-  version      = {0.1.0},
+  version      = {0.1.1},
   url          = {https://github.com/sneed-and-feed/robosnail}
 }
 ```

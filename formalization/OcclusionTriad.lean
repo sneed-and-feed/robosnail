@@ -1,11 +1,18 @@
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Tactic
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # TriadCore: Standalone Proof-Carrying Core Primitives (Theorems 2.1–2.11)
 
 This module formalizes the machine-checked mathematical core of `sneed-and-feed/triad-core`,
-unifying the six fundamental primitives shared across the DarkSnail constellation:
+unifying the foundational geometric, algebraic, and physical primitives of the triad architecture:
 
 1. **Theorem 2.1 (`skew_triad_swap_neg`, `skew_triad_self_zero`)**:
    $\mathfrak{so}(C)$ Skew-Symmetric Bilinear Triad antisymmetry and vanishing self-interaction.
@@ -38,8 +45,8 @@ unifying the six fundamental primitives shared across the DarkSnail constellatio
     $\mathrm{SE}(2)$ Contact Sheaf normal coboundary condition $(\delta v)_n(e) \ge 0$ unilateral
     non-penetration guarantee with unconstrained tangential sliding freedom.
 12. **Theorem 2.11 (`sram_arena_layout_verified` / `sram_arena_cacheline_disjoint_and_bounded`)**:
-    Broadcom BCM2712 SRAM `TriadUniversalArena` 64-byte cache-line alignment, pairwise
-    sub-buffer disjointness, and strict $\le 1,258,291\text{ B} < 2.0\text{ MB}$ memory ceiling.
+    Broadcom BCM2712 SRAM `RoboSnailArena` 19-partition 64-byte cache-line alignment, contiguous
+    byte-for-byte packing ($731,456\text{ B}$), pairwise disjointness, and $\le 1,258,291\text{ B} < 2.0\text{ MB}$ ceiling.
 -/
 
 namespace TriadCore
@@ -710,7 +717,7 @@ lemma cayleyRotor2_orthonormal (α : ℝ) :
     ∀ j k : Fin 2, (∑ i : Fin 2, cayleyRotor2 α i j * cayleyRotor2 α i k) = if j = k then 1 else 0 :=
   (cayley_rank2_orthogonality α 0).1
 
-/-- Stealth domain-native alias for Theorem 2.10a. -/
+/-- Domain-native compatibility alias for Theorem 2.10a. -/
 theorem cayley_rotor_orthogonality (α : ℝ) (x : Fin 2 → ℝ) :
     (∀ j k : Fin 2, (∑ i : Fin 2, cayleyRotor2 α i j * cayleyRotor2 α i k) = if j = k then 1 else 0) ∧
     (∑ i : Fin 2, (∑ j : Fin 2, cayleyRotor2 α i j * x j) ^ 2) = (∑ i : Fin 2, x i ^ 2) :=
@@ -744,7 +751,7 @@ theorem contact_sheaf_non_penetration_invariant (nx ny dvx dvy : ℝ)
   unfold contactNormalCoboundary contactTangentCoboundary
   exact ⟨by linear_combination vn * h_unit, by linear_combination vt * h_unit⟩
 
-/-- Stealth domain-native alias for Theorem 2.10b. -/
+/-- Domain-native compatibility alias for Theorem 2.10b. -/
 theorem contact_sheaf_unilateral_non_penetration (nx ny dvx dvy : ℝ)
     (h_unit : nx ^ 2 + ny ^ 2 = 1) :
     (dvx ^ 2 + dvy ^ 2 =
@@ -759,51 +766,62 @@ theorem contact_sheaf_unilateral_non_penetration (nx ny dvx dvy : ℝ)
       contactTangentCoboundary nx ny dvx' dvy' = vt) :=
   contact_sheaf_non_penetration_invariant nx ny dvx dvy h_unit
 
-/-! ### Theorem 2.11: Broadcom BCM2712 SRAM Arena Layout Alignment & Boundedness -/
+/-! ### Theorem 2.11: Broadcom BCM2712 SRAM `RoboSnailArena` 19-Partition Layout & Boundedness -/
 
-/-- Sub-buffer starting byte offsets inside TriadUniversalArena. -/
-def arenaOffsets : Fin 7 → ℕ
-  | 0 => 0        -- 0: Skew Triad tensor & state (0..64KB)
-  | 1 => 65536    -- 1: Cascade 16-step buffer (64KB..128KB)
-  | 2 => 131072   -- 2: SO(16) Cayley Rotor (128KB..192KB)
-  | 3 => 196608   -- 3: Beltrami Morse ring buffer & stack (192KB..720KB)
-  | 4 => 720896   -- 4: SO(6) Kelvin-Mandel stiffness (720KB..786KB)
-  | 5 => 786432   -- 5: SE(2) Contact Sheaf graph (786KB..917KB)
-  | 6 => 917504   -- 6: Working state & telemetry scratch (917KB..1048KB)
+/-- Exact starting byte offsets of all 19 cache-line-aligned partitions inside `RoboSnailArena`
+(matching `core::mem::offset_of!` static assertions in `rust/robosnail_rs/src/lib.rs`). -/
+def arenaOffsets (i : Fin 19) : ℕ :=
+  match i.val with
+  | 0 => 0       | 1 => 65536   | 2 => 131072  | 3 => 196608
+  | 4 => 262144  | 5 => 327680  | 6 => 393216  | 7 => 655360
+  | 8 => 671744  | 9 => 688128  | 10 => 704512 | 11 => 720896
+  | 12 => 723968 | 13 => 728064 | 14 => 729088 | 15 => 730112
+  | 16 => 731136 | 17 => 731200 | 18 => 731264
+  | _ => 0
 
-/-- Sub-buffer partition byte sizes inside TriadUniversalArena. -/
-def arenaSizes : Fin 7 → ℕ
-  | 0 => 65536
-  | 1 => 65536
-  | 2 => 65536
-  | 3 => 524288
-  | 4 => 65536
-  | 5 => 131072
-  | 6 => 131072
+/-- Exact byte sizes of all 19 contiguous partitions inside `RoboSnailArena`
+(partition 18 covers `telemetry` (32 B) + 6 `u32` counters (24 B) + `_padding` (136 B) = 192 B). -/
+def arenaSizes (i : Fin 19) : ℕ :=
+  match i.val with
+  | 0 => 65536   | 1 => 65536   | 2 => 65536   | 3 => 65536
+  | 4 => 65536   | 5 => 65536   | 6 => 262144  | 7 => 16384
+  | 8 => 16384   | 9 => 16384   | 10 => 16384  | 11 => 3072
+  | 12 => 4096   | 13 => 1024   | 14 => 1024   | 15 => 1024
+  | 16 => 64     | 17 => 64     | 18 => 192
+  | _ => 0
 
-/-- Maximum SRAM arena ceiling budget (bytes). -/
+/-- Exact `core::mem::size_of::<RoboSnailArena>()` footprint in bytes. -/
+def arenaExactBytes : ℕ := 731456
+
+/-- Maximum SRAM arena ceiling budget (bytes, $\approx 1.2\text{ MB}$). -/
 def arenaTotalBound : ℕ := 1258291
 
-/-- Broadcom BCM2712 Cortex-A76 L3 SRAM cache size (2.0 MB). -/
+/-- Broadcom BCM2712 Cortex-A76 L3 SRAM cache size ($2.0\text{ MB} = 2,097,152\text{ B}$). -/
 def sramL3Ceiling : ℕ := 2097152
 
 /-- **Theorem 2.11 (`sram_arena_layout_verified`)**:
-All sub-buffers inside `TriadUniversalArena` satisfy:
-1. 64-byte cache-line alignment (`offset % 64 == 0`).
-2. Pairwise byte-disjointness (`offset_i + size_i ≤ offset_j` for $i < j$).
-3. Strict memory footprint bound inside $\le 1,258,291\text{ B} < 2.0\text{ MB}$ ($2,097,152\text{ B}$) SRAM. -/
+All 19 partitions inside `RoboSnailArena` satisfy:
+1. 64-byte cache-line alignment (`arenaOffsets i % 64 = 0`).
+2. Zero-padding contiguous partition packing (`arenaOffsets i + arenaSizes i = arenaOffsets (i + 1)`).
+3. Pairwise byte-disjointness (`arenaOffsets i + arenaSizes i ≤ arenaOffsets j` for $i < j$).
+4. Exact byte footprint $731,456\text{ B} \le 1,258,291\text{ B} < 2,097,152\text{ B}$ ($2.0\text{ MB}$ L3 SRAM). -/
 theorem sram_arena_layout_verified :
-    (∀ i : Fin 7, arenaOffsets i % 64 = 0) ∧
-    (∀ i j : Fin 7, i.val < j.val → arenaOffsets i + arenaSizes i ≤ arenaOffsets j) ∧
-    (arenaOffsets 6 + arenaSizes 6 ≤ arenaTotalBound ∧ arenaTotalBound < sramL3Ceiling) := by
-  refine ⟨fun i => by fin_cases i <;> rfl, fun i j hij => ?_, by decide⟩
-  fin_cases i <;> fin_cases j <;> (try revert hij; decide)
+    (∀ i : Fin 19, arenaOffsets i % 64 = 0) ∧
+    (∀ i : Fin 18, arenaOffsets i.castSucc + arenaSizes i.castSucc = arenaOffsets i.succ) ∧
+    (∀ i j : Fin 19, i.val < j.val → arenaOffsets i + arenaSizes i ≤ arenaOffsets j) ∧
+    (arenaOffsets 18 + arenaSizes 18 = arenaExactBytes ∧
+     arenaExactBytes ≤ arenaTotalBound ∧
+     arenaTotalBound < sramL3Ceiling) := by
+  decide
 
-/-- Stealth domain-native alias for Theorem 2.11. -/
+/-- Domain-native compatibility alias for Theorem 2.11. -/
 theorem sram_arena_cacheline_disjoint_and_bounded :
-    (∀ i : Fin 7, arenaOffsets i % 64 = 0) ∧
-    (∀ i j : Fin 7, i.val < j.val → arenaOffsets i + arenaSizes i ≤ arenaOffsets j) ∧
-    (arenaOffsets 6 + arenaSizes 6 ≤ arenaTotalBound ∧ arenaTotalBound < sramL3Ceiling) :=
+    (∀ i : Fin 19, arenaOffsets i % 64 = 0) ∧
+    (∀ i : Fin 18, arenaOffsets i.castSucc + arenaSizes i.castSucc = arenaOffsets i.succ) ∧
+    (∀ i j : Fin 19, i.val < j.val → arenaOffsets i + arenaSizes i ≤ arenaOffsets j) ∧
+    (arenaOffsets 18 + arenaSizes 18 = arenaExactBytes ∧
+     arenaExactBytes ≤ arenaTotalBound ∧
+     arenaTotalBound < sramL3Ceiling) :=
   sram_arena_layout_verified
 
 end TriadCore

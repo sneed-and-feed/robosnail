@@ -1,10 +1,15 @@
 [package]
 name = "robosnail_rs"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
+rust-version = "1.87"
 authors = ["Noah Cohen"]
-description = "Allocation-free #![no_std] Rust arena kernel for embodied robotics, contact-chain sheaves, 2mm cable glare filter, and so(16) Cayley rotor TTT"
+description = "Allocation-free #![no_std] Rust Quad-SIMD arena kernel for embodied robotics, contact-chain sheaves, 2mm cable glare filter, and so(16) Cayley rotor TTT"
+repository = "https://github.com/sneed-and-feed/robosnail"
+readme = "../../README.md"
 license = "CC0-1.0"
+keywords = ["no-std", "simd", "ffi", "robotics", "lie-algebra"]
+categories = ["no-std", "no-std::no-alloc", "mathematics", "science", "simulation"]
 
 [lib]
 crate-type = ["cdylib", "rlib", "staticlib"]
@@ -13,5 +18,4 @@ doctest = false
 [features]
 default = []
 std = []
-
-
+external-panic-handler = []

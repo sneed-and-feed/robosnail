@@ -1,9 +1,20 @@
-"""RoboSnail: Embodied Robotics Spoke for DarkSnail Ecosystem."""
+"""RoboSnail: Embodied Robotics Spoke for Project DarkSnail."""
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
-from robosnail.arena import RoboSnailArenaBridge
+from robosnail.arena import (
+    ARENA_SIZE_BYTES,
+    CDiagnosticsTelemetry,
+    CRoboContactEdge,
+    CRoboContactNode,
+    RoboSnailArenaBridge,
+)
 
 __all__ = [
+    "ARENA_SIZE_BYTES",
+    "CDiagnosticsTelemetry",
+    "CRoboContactEdge",
+    "CRoboContactNode",
     "RoboSnailArenaBridge",
+    "__version__",
 ]
