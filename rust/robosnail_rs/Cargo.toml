@@ -19,3 +19,10 @@ doctest = false
 default = []
 std = []
 external-panic-handler = []
+
+[dev-dependencies]
+# Activate `std` on the crate itself ONLY during tests/integration-tests so
+# `cargo test --test pbt_invariants` links cleanly while `--no-default-features --release`
+# remains 0-dependency `#![no_std]`.
+robosnail_rs = { path = ".", features = ["std"] }
+proptest = { version = "1.12", default-features = false, features = ["std"] }
