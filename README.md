@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/sneed-and-feed/robosnail/actions/workflows/ci.yml/badge.svg)](https://github.com/sneed-and-feed/robosnail/actions/workflows/ci.yml)
 [![Rust Kernel](https://img.shields.io/badge/rust-%23!%5Bno__std%5D%20Quad--SIMD-brightgreen.svg)](rust/robosnail_rs)
+[![Tier 1 Verified](https://img.shields.io/badge/Tier_1-Miri_0_UB_%7C_8_PBT_%7C_6%2F6_Mutants-00c853.svg?style=flat-square)](rust/robosnail_rs/tests/pbt_invariants.rs)
 [![C11 Header](https://img.shields.io/badge/C99%2FC11%2FC%2B%2B17-robosnail.h-blue.svg)](rust/robosnail_rs/include/robosnail.h)
 [![Python Tests](https://img.shields.io/badge/pytest-6%2F6%20pass-brightgreen.svg)](tests/test_robosnail.py)
 [![SRAM Footprint](https://img.shields.io/badge/SRAM-731%20KB%20%2F%20%3C2.0%20MB-blue.svg)](results/robosnail_evaluation_summary.json)
@@ -9,7 +10,7 @@
 [![Lean 4 Verified](https://img.shields.io/badge/lean%204-32%20theorems%20%7C%200%20sorry-success.svg)](formalization/OcclusionTriad.lean)
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0--1.0-lightgrey.svg)](LICENSE)
 
-**RoboSnail** is the embodied robotics and physical manipulation spoke of [**Project DarkSnail**](https://github.com/sneed-and-feed/projectdarksnail). It provides an allocation-free `#![no_std]` Rust Quad-SIMD arena kernel (`RoboSnailArena`), an ANSI C99/C11/C++17 ROS 2 header (`rust/robosnail_rs/include/robosnail.h`), 64-byte aligned Python FFI bindings, and a zero-dependency single-file WebGL2 3D tactical simulation studio (`studio/robosnail_portable_studio.html`) for relational contact-graph predicate induction, $\mathrm{SE}(2)/\mathrm{SE}(3)$ kinematic contact-chain sheaf propagation, 2mm thin-cable specular floor glare suppression, scale-invariant sheaf cavity docking, and online Rank-2 $\mathfrak{so}(16)$ Cayley rotor Test-Time Training (TTT).
+**RoboSnail** is the embodied robotics and physical manipulation spoke of [**Project DarkSnail**](https://github.com/sneed-and-feed/projectdarksnail). It provides an allocation-free `#![no_std]` Rust Quad-SIMD arena kernel (`RoboSnailArena`) with Tier 1 assurance (`#![forbid(unsafe_code)]` `src/safe_core.rs`, isolated `src/simd.rs`, thin defensive C-ABI shims in `src/lib.rs`, `6` unit + `8` Lean-theorem PBT tests, Miri `0` UB, `6/6` mutation kill rate, and a parallel `rust-miri-and-pbt` CI gate), an ANSI C99/C11/C++17 ROS 2 header (`rust/robosnail_rs/include/robosnail.h`), 64-byte aligned Python FFI bindings, and a zero-dependency single-file WebGL2 3D tactical simulation studio (`studio/robosnail_portable_studio.html`) for relational contact-graph predicate induction, $\mathrm{SE}(2)/\mathrm{SE}(3)$ kinematic contact-chain sheaf propagation, 2mm thin-cable specular floor glare suppression, scale-invariant sheaf cavity docking, and online Rank-2 $\mathfrak{so}(16)$ Cayley rotor Test-Time Training (TTT).
 
 - **Repository**: [https://github.com/sneed-and-feed/robosnail](https://github.com/sneed-and-feed/robosnail)
 - **Machine-Checked Foundation**: [`formalization/OcclusionTriad.lean`](formalization/OcclusionTriad.lean) (`822` lines, `32` theorems, `0 sorry`, standard axioms only)
@@ -23,7 +24,8 @@
 1. **SRAM-Resident Bare-Metal Arena (`< 2.0 MB` SRAM, `0` Dynamic Allocations)**:
    - `RoboSnailArena` occupies `731,456 B` (`11,429` 64-byte cache lines, `34.88%` of the `2.0 MB` / `2,097,152 B` SRAM budget), verified at compile time via `assert!(size_of::<RoboSnailArena>() == 731_456);` and C11 `_Static_assert`.
    - Zero heap allocations (`#![no_std]`, zero `alloc`, `0` imported heap allocators in PE/ELF/Mach-O symbol-table audit). Achieves a `0.023%` (`0.02286%`) LLd miss rate in a 50M-reference cache simulation against Broadcom BCM2712 geometry (not measured on physical Raspberry Pi 5 hardware) and sustains a deterministic $\ge 50\text{ Hz}$ real-time perception-and-control loop (`60 Hz` in the interactive WebGL2 studio).
-2. **Quad-SIMD Portable Execution & ANSI C99/C11/C++17 ABI**:
+2. **Tier 1 Rust Architecture, Quad-SIMD Execution & ANSI C99/C11/C++17 ABI**:
+   - Separates `rust/robosnail_rs` into a `#![forbid(unsafe_code)]` pure safe-Rust operator core (`src/safe_core.rs`), isolated Quad-SIMD leaves (`src/simd.rs`), and a thin defensive C-ABI shell (`src/lib.rs`), verified with `6` unit + `8` theorem-driven PBT invariants (`tests/pbt_invariants.rs`), Miri `0` UB, `6/6` (`100%`) mutation audit kill rate, and a parallel `rust-miri-and-pbt` CI job in `.github/workflows/ci.yml`.
    - Compiles cleanly across `x86_64` (AVX2+FMA / SSE2), `aarch64` (NEON on Linux & Apple Silicon), and `wasm32-unknown-unknown` (scalar & `simd128`) with `0` Clippy warnings under `-D warnings`.
    - Exposes `11` C-ABI symbols declared in [`rust/robosnail_rs/include/robosnail.h`](rust/robosnail_rs/include/robosnail.h) (`gcc -std=c99`, `gcc -std=c11`, `g++ -std=c++17` `-Wall -Wextra -Wpedantic -Werror` verified) with 64-byte alignment, null, bounds, and NaN/Inf guards.
 3. **Relational Contact-Graph Predicate Induction & Kinematic Contact-Chain Sheaf** — $(\mathcal G_{\text{contact}}(F_t))$ in $\mathrm{SE}(2)/\mathrm{SE}(3)$:
@@ -132,7 +134,8 @@ Measured results from [`results/robosnail_evaluation_summary.json`](results/robo
 | Scale-Invariant Cavity CSP Error (`S_ref` in `{8, 10}`) | `0.000e+00` ($S_{\text{tok}} \in \lbrace 4.0, 6.0 \rbrace$) | $\le 1.0\text{e}-4$ | PASS |
 | Kinematic Contact-Chain Sheaf & Wall Lock | Exact Push, Nesting & `(0.0, 0.0)` Lock | Unilateral $\delta\mathbf v(e) \ge 0$ | PASS |
 | Lean 4 Formalization (`OcclusionTriad.lean`) | `32` theorems, `0 sorry`, standard axioms (`822` lines) | `0 sorry` | PASS |
-| Automated Test Suites (`cargo test` & `pytest`) | `6 / 6` Rust + `6 / 6` Python (`TRIAD_REQUIRE_NATIVE=1`) | `100%` pass | PASS |
+| Automated Test Suites (`cargo test` & `pytest`) | `6 / 6` lib + `8 / 8` PBT Rust + `6 / 6` Python (`TRIAD_REQUIRE_NATIVE=1`) | `100%` pass | PASS |
+| Tier 1 Rust Assurance (`Miri` & Mutation Audit) | `0` Miri UB, `6/6` (`100%`) mutants killed, `#![forbid(unsafe_code)]` safe core | `0` UB, `100%` kill | PASS |
 
 ---
 
@@ -154,11 +157,15 @@ robosnail/
 │   └── OcclusionTriad.lean                 # Lean 4 machine-checked proofs (822 lines, 32 theorems)
 ├── rust/
 │   └── robosnail_rs/
-│       ├── Cargo.toml                      # #![no_std] cdylib/rlib/staticlib crate configuration
+│       ├── Cargo.toml                      # Zero-runtime-dependency #![no_std] cdylib/rlib/staticlib crate
 │       ├── include/
 │       │   └── robosnail.h                 # ANSI C99/C11/C++17 ROS 2 C-ABI header (11 symbols)
-│       └── src/
-│           └── lib.rs                      # Static RoboSnailArena (731,456 B) & Quad-SIMD kernels
+│       ├── src/
+│       │   ├── lib.rs                      # RoboSnailArena (731,456 B) & thin defensive 11-symbol C-ABI shell
+│       │   ├── safe_core.rs                # #![forbid(unsafe_code)] pure safe-Rust sheaf/glare/rotor core
+│       │   └── simd.rs                     # Isolated Quad-SIMD leaf kernels (AVX2/SSE2/NEON/WASM128)
+│       └── tests/
+│           └── pbt_invariants.rs           # 8 Lean-theorem & C-ABI property tests (Miri 0-UB, 6/6 mutants)
 ├── robosnail/
 │   ├── __init__.py                         # Python package exports
 │   ├── py.typed                            # PEP 561 typing marker
@@ -185,7 +192,10 @@ robosnail/
 ```bash
 cargo clippy --manifest-path rust/robosnail_rs/Cargo.toml --release --all-targets -- -D warnings
 cargo test --manifest-path rust/robosnail_rs/Cargo.toml --release
-cargo build --manifest-path rust/robosnail_rs/Cargo.toml --release
+cargo +nightly miri test --manifest-path rust/robosnail_rs/Cargo.toml --lib
+cargo +nightly miri test --manifest-path rust/robosnail_rs/Cargo.toml --test pbt_invariants
+cargo build --manifest-path rust/robosnail_rs/Cargo.toml --no-default-features --release
+cargo check --manifest-path rust/robosnail_rs/Cargo.toml --target wasm32-unknown-unknown --no-default-features
 gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -fsyntax-only -x c rust/robosnail_rs/include/robosnail.h
 ```
 
@@ -210,7 +220,7 @@ Open [`studio/robosnail_portable_studio.html`](studio/robosnail_portable_studio.
   author       = {Cohen, Noah},
   title        = {RoboSnail: Embodied Robotics Spoke for Contact-Chain Sheaf Propagation, 2mm Cable Glare Suppression and Online so(16) Cayley Rotor Adaptation},
   year         = {2026},
-  version      = {0.1.1},
+  version      = {0.1.2},
   url          = {https://github.com/sneed-and-feed/robosnail}
 }
 ```

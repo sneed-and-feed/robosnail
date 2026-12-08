@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robosnail"
-version = "0.1.1"
+version = "0.1.2"
 description = "Embodied Robotics Spoke: #![no_std] Rust Quad-SIMD Arena, Contact-Chain Sheaf, 2mm Cable Glare Filter, and so(16) Cayley Rotor TTT"
 readme = "README.md"
 authors = [

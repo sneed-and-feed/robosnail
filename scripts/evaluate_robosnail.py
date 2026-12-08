@@ -85,7 +85,7 @@ def evaluate_robosnail(*, write_output: bool = True) -> dict:
 
     summary = {
         "spoke": "robosnail",
-        "version": "0.1.1",
+        "version": "0.1.2",
         "native_kernel_active": bridge.is_native,
         "timestamp_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "git_remote": "https://github.com/sneed-and-feed/robosnail",
